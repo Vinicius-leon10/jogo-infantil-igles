@@ -2,6 +2,7 @@
 // Rule: every new bug fix adds a test here (see tests/README.md), named with the next R number.
 import { expect, test } from "@playwright/test";
 import {
+  levelButton,
   allowVoiceClips,
   answer,
   clips,
@@ -860,7 +861,7 @@ test("R45 versão oficial não tem 'Escolher vozes' nem carrega as gravações e
 
 test("R46 nível 3 bloqueado até completar a Cerejeira (6 de 7 fases do nível 2)", async ({ page }) => {
   await seed(page, { completed: [...range(1, 10), ...range(201, 206)] });
-  await expect(page.getByRole("button", { name: /Nível 3/ })).toBeDisabled();
+  await expect(levelButton(page, 3)).toBeDisabled();
 });
 
 test("R46 nível 3 = cores: liberado ao completar a Cerejeira, 7 fases, figuras das manchas e só as 11 cores", async ({
@@ -868,7 +869,7 @@ test("R46 nível 3 = cores: liberado ao completar a Cerejeira, 7 fases, figuras 
 }) => {
   const colors = ["red", "blue", "yellow", "green", "orange", "purple", "pink", "brown", "black", "white", "gray"];
   await seed(page, { completed: [...range(1, 10), ...range(201, 207)] });
-  await page.getByRole("button", { name: /Nível 3/ }).click();
+  await levelButton(page, 3).click();
   await expect(page.getByRole("heading", { name: "Nível 3" })).toBeVisible();
   await expect(page.getByTestId("phase-map").getByRole("button", { name: /Cor \d+/ })).toHaveCount(7);
   await page.getByRole("button", { name: /Cor 1\b/ }).click();
@@ -1063,4 +1064,32 @@ test("R54 tela de aprender não mostra a transcrição fonética (/faɪv/), só 
   await expect(page.getByText("Dog", { exact: true })).toBeVisible();
   await expect(page.getByText("Cachorro", { exact: true })).toBeVisible();
   await expect(page.getByText("/dɒɡ/")).toHaveCount(0);
+});
+
+test("R55 nível 4 bloqueado até completar a Laranjeira (6 de 7 fases do nível 3)", async ({ page }) => {
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 306)] });
+  await expect(levelButton(page, 4)).toBeDisabled();
+});
+
+test("R55 nível 4 = roupas: liberado ao completar a Laranjeira, 8 fases, figuras das roupas e só as 12 roupas", async ({ page }) => {
+  const clothes = ["shirt", "pants", "shoes", "hat", "socks", "dress", "coat", "boots", "shorts", "skirt", "gloves", "scarf"];
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307)] });
+  await levelButton(page, 4).click();
+  await expect(page.getByRole("heading", { name: "Nível 4" })).toBeVisible();
+  await expect(page.getByTestId("phase-map").getByRole("button", { name: /Roupa \d+/ })).toHaveCount(8);
+  await page.getByRole("button", { name: /Roupa 1\b/ }).click();
+  await page.getByText("Começar a brotar").click();
+  const shirt = page.getByRole("img", { name: "Shirt" });
+  await expect(shirt).toBeVisible();
+  expect(await shirt.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await finishLearning(page);
+  for (;;) {
+    const quiz = page.getByTestId("quiz");
+    expect(clothes).toContain(await quiz.getAttribute("data-answer"));
+    for (const id of await quiz.locator("[data-word]").evaluateAll((els) => els.map((e) => e.getAttribute("data-word"))))
+      expect(clothes).toContain(id);
+    await answer(page, true);
+    if (await next(page)) break;
+  }
+  await expect(page.getByText("100%")).toBeVisible();
 });

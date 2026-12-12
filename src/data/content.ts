@@ -39,7 +39,7 @@ export type Level = {
   color: string;
   phaseIds: number[];
   /** The tree that grows one stage per phase on this level's map. */
-  tree: "apple" | "cherry" | "orange";
+  tree: "apple" | "cherry" | "orange" | "ipe";
   treeName: string;
 };
 
@@ -86,12 +86,12 @@ export const categories: Category[] = [
       { id: "pants", emoji: "👖", en: "Pants", pt: "Calça", phonetic: "pænts" },
       { id: "dress", emoji: "👗", en: "Dress", pt: "Vestido", phonetic: "drɛs" },
       { id: "shoes", emoji: "👟", en: "Shoes", pt: "Sapatos", phonetic: "ʃuːz" },
-      { id: "hat", emoji: "🎩", en: "Hat", pt: "Chapéu", phonetic: "hæt" },
+      { id: "hat", emoji: "👒", en: "Hat", pt: "Chapéu", phonetic: "hæt" },
       { id: "socks", emoji: "🧦", en: "Socks", pt: "Meias", phonetic: "sɒks" },
       { id: "coat", emoji: "🧥", en: "Coat", pt: "Casaco", phonetic: "koʊt" },
       { id: "scarf", emoji: "🧣", en: "Scarf", pt: "Cachecol", phonetic: "skɑːrf" },
       { id: "gloves", emoji: "🧤", en: "Gloves", pt: "Luvas", phonetic: "ɡlʌvz" },
-      { id: "skirt", emoji: "🩳", en: "Skirt", pt: "Saia", phonetic: "skɜːrt" },
+      { id: "skirt", emoji: "🪭", en: "Skirt", pt: "Saia", phonetic: "skɜːrt" },
       { id: "boots", emoji: "🥾", en: "Boots", pt: "Botas", phonetic: "buːts" },
       { id: "shorts", emoji: "🩳", en: "Shorts", pt: "Shorts", phonetic: "ʃɔːrts" },
     ],
@@ -164,6 +164,8 @@ export function getCategory(id: string): Category | undefined {
 
 const animalOrder = ["dog","cat","fish","bird","horse","cow","pig","rabbit","sheep","duck","elephant","lion","monkey","frog"];
 const colorOrder = ["red","blue","yellow","green","orange","purple","pink","brown","black","white","gray"];
+// Easiest first: everyday clothes, then the ones that look alike (shorts/skirt, coat/scarf/gloves).
+const clothesOrder = ["shirt","pants","shoes","hat","socks","dress","coat","boots","shorts","skirt","gloves","scarf"];
 const numberOrder = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
 
 // Deterministic pseudo-random pick using a seed so phases stay stable
@@ -258,8 +260,8 @@ function makeAssociationPhases(
 }
 
 // Level 1
-// For now the game has three levels: animals, the numbers 0–10, then colours. The other
-// categories (clothes, rooms, household) stay in the catalogue for later.
+// The game has four levels: animals, the numbers 0–10, colours, then clothes. The other
+// categories (rooms, household) stay in the catalogue for later.
 // Level 1 — 14 animals: 5 words in the first phase, one more in each of the 10 phases.
 const animalPhases = makeLearnPhases(animalOrder, 1, "animals", "var(--amber)", "Animal", 10, 1);
 // Level 2 — numbers 0 to 10 (11 words): 7 phases. New IDs (201+) so old saved results of
@@ -269,11 +271,15 @@ const numberPhases = makeLearnPhases(numberOrder, 201, "numbers", "var(--indigo)
 // Level 3 — 11 colours: 7 phases, IDs 301+.
 const colorPhases = makeLearnPhases(colorOrder, 301, "colors", "var(--pink)", "Cor", 7, 3);
 
-export const phases: Phase[] = [...animalPhases, ...numberPhases, ...colorPhases];
+// Level 4 — 12 clothes: 8 phases (5 words, then one more each), IDs 401+.
+const clothesPhases = makeLearnPhases(clothesOrder, 401, "clothes", "var(--amber)", "Roupa", 8, 4);
+
+export const phases: Phase[] = [...animalPhases, ...numberPhases, ...colorPhases, ...clothesPhases];
 
 const level1Ids = animalPhases.map((p) => p.id);
 const level2Ids = numberPhases.map((p) => p.id);
 const level3Ids = colorPhases.map((p) => p.id);
+const level4Ids = clothesPhases.map((p) => p.id);
 
 export const levels: Level[] = [
   {
@@ -305,6 +311,16 @@ export const levels: Level[] = [
     phaseIds: level3Ids,
     tree: "orange",
     treeName: "Laranjeira",
+  },
+  {
+    id: 4,
+    title: "Nível 4",
+    subtitle: "Roupas",
+    emoji: "👕",
+    color: "var(--amber)",
+    phaseIds: level4Ids,
+    tree: "ipe",
+    treeName: "Ipê-amarelo",
   },
 ];
 
