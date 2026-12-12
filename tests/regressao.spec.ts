@@ -1071,7 +1071,7 @@ test("R55 nível 4 bloqueado até completar a Laranjeira (6 de 7 fases do nível
   await expect(levelButton(page, 4)).toBeDisabled();
 });
 
-test("R55 nível 4 = roupas: liberado ao completar a Laranjeira, 8 fases e só as 12 roupas", async ({ page }) => {
+test("R55 nível 4 = roupas: liberado ao completar a Laranjeira, 8 fases, figuras das roupas e só as 12 roupas", async ({ page }) => {
   const clothes = ["shirt", "pants", "shoes", "hat", "socks", "dress", "coat", "boots", "shorts", "skirt", "gloves", "scarf"];
   await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307)] });
   await levelButton(page, 4).click();
@@ -1079,6 +1079,9 @@ test("R55 nível 4 = roupas: liberado ao completar a Laranjeira, 8 fases e só a
   await expect(page.getByTestId("phase-map").getByRole("button", { name: /Roupa \d+/ })).toHaveCount(8);
   await page.getByRole("button", { name: /Roupa 1\b/ }).click();
   await page.getByText("Começar a brotar").click();
+  const shirt = page.getByRole("img", { name: "Shirt" });
+  await expect(shirt).toBeVisible();
+  expect(await shirt.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await finishLearning(page);
   for (;;) {
     const quiz = page.getByTestId("quiz");
