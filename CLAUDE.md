@@ -36,7 +36,11 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
 - Fontes: o dono viu as opções (Baloo 2/Andika/Sniglet) e decidiu manter Fredoka + Nunito por enquanto.
 - Conteúdo: nível 1 = animais (10 fases, Macieira), nível 2 = números 0–10 (7 fases, Cerejeira), nível 3 = cores
   (11: red, blue, yellow, green, orange, purple, pink, brown, black, white, gray; 7 fases "Cor N", IDs 301+, Laranjeira).
-  Roupas, cômodos, casa e as histórias estão fora por enquanto (as histórias já podem voltar: dependiam das cores).
+  Nível 4 = roupas (12: shirt, pants, shoes, hat, socks, dress, coat, boots, shorts, skirt, gloves, scarf; 8 fases
+  "Roupa N", IDs 401+, Ipê-amarelo) — só no teste por enquanto, ainda com emojis (a saia é um desenho provisório em
+  `src/assets/clothes/skirt.svg`) até o dono mandar as figuras; prompts em `nivel-4/prompts-imagens.md` nos arquivos
+  do projeto. Figuras novas vão em `src/assets/clothes/<id>.webp`. Faltam as vozes gravadas (make-voices.mjs).
+  Cômodos, casa e as histórias estão fora por enquanto (as histórias já podem voltar: dependiam das cores).
 - Figuras das cores: o dono mandou a mancha azul; as outras saem dela com `python3 scripts/recolor.py <azul.png>
   <saida.png> <#cor|white|black|gray>` (mantém brilho, sombra e rostinho; branco ganha borda cinza).
 - PARA VER DEPOIS (pedido do dono): o repositório `emilkowalski/skills` no GitHub tem uma skill com design no estilo
@@ -94,7 +98,7 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
   As recortadas ficam ~0,5 s (mais rápidas que a atual, 0,8 s): se o dono achar rápido, slow-voice.py.
 - Orange: o dono escolheu N (recortada de "Orange is the word.", turbo_v2), já em `src/assets/voice/orange.mp3`.
   Para palavras com fim forte demais, gravar dentro de frase e recortar (takes n–q) funcionou melhor que cortar.
-- Em avaliação agora: nada.
+- Em avaliação agora: nível 4 (roupas) no teste, esperando as figuras do dono.
 
 ## Visual
 - Paleta "Dia ensolarado" (escolhida pelo dono): céu azul-claro → creme, cartões brancos, verde-grama `--sprout`

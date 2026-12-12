@@ -152,3 +152,8 @@ export async function playQuiz(page: Page, right = true) {
     if (await next(page)) break;
   }
 }
+
+/** The level's button on the levels screen (found by its title, since a locked level's hint names the previous one). */
+export function levelButton(page: Page, level: number) {
+  return page.getByRole("button").filter({ has: page.getByRole("heading", { name: `Nível ${level}`, exact: true }) });
+}

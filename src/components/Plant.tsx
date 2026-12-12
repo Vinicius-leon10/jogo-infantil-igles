@@ -1,4 +1,4 @@
-export type TreeKind = "apple" | "cherry" | "orange";
+export type TreeKind = "apple" | "cherry" | "orange" | "ipe";
 
 type Props = {
   /** Growth stage, 1 = tiny sprout … `stages` = full tree. */
@@ -33,6 +33,20 @@ const PALETTES = {
     trunk: "#7b4a3a",
     trunkDark: "#5c3326",
   },
+  // Ipê-amarelo: the whole canopy turns golden yellow when it blooms.
+  ipe: {
+    leaf: "#7ed957",
+    leafDark: "#3fa34d",
+    canopy: ["#e0a800", "#ffc928", "#fff09a"],
+    trunk: "#7a5236",
+    trunkDark: "#5a3a24",
+  },
+} as const;
+
+/** Blossom colours for the flowering trees: petals and centre. */
+const FLOWERS = {
+  cherry: { petal: "#fff", centre: "#e84a8a" },
+  ipe: { petal: "#fff3b0", centre: "#e08a00" },
 } as const;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -131,9 +145,9 @@ export function Plant({ stage, stages, kind, size = 96, dim, className }: Props)
             ) : (
               <g key={i} transform={`translate(${60 + fx * R} ${cy + fy * R})`}>
                 {[0, 72, 144, 216, 288].map((a) => (
-                  <circle key={a} cx={Math.cos((a * Math.PI) / 180) * R * 0.07} cy={Math.sin((a * Math.PI) / 180) * R * 0.07} r={R * 0.065} fill="#fff" />
+                  <circle key={a} cx={Math.cos((a * Math.PI) / 180) * R * 0.07} cy={Math.sin((a * Math.PI) / 180) * R * 0.07} r={R * 0.065} fill={FLOWERS[kind].petal} />
                 ))}
-                <circle r={R * 0.045} fill="#e84a8a" />
+                <circle r={R * 0.045} fill={FLOWERS[kind].centre} />
               </g>
             ),
           )}
