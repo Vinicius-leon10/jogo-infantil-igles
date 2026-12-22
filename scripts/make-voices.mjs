@@ -34,9 +34,11 @@ if (takes && !only.length) {
 // Words actually used in the app today: animals (level 1), numbers (level 2) and colours (level 3).
 const src = readFileSync(join(root, "src/data/content.ts"), "utf8");
 const words = [];
-for (const cat of ["animals", "numbers", "colors"]) {
+for (const cat of ["animals", "numbers", "colors", "clothes"]) {
   const block = src.slice(src.indexOf(`id: "${cat}"`)).split("],")[0];
-  for (const m of block.matchAll(/\{ id: "([^"]+)", emoji: "[^"]*", en: "([^"]+)"/g)) words.push({ id: m[1], en: m[2] });
+  for (const m of block.matchAll(/\{ id: "([^"]+)", emoji: "[^"]*", en: "([^"]+)"/g))
+    // From the clothes on, words are recorded with the English-only model (see MAIN).
+    words.push({ id: m[1], en: m[2], englishOnly: cat === "clothes" });
 }
 // Praise said on the result screen (ResultScreen.tsx PRAISE, "Perfect!" for 100%). The file name is the text in
 // lowercase letters only ("You did it!" → youdidit.mp3), which is how the app finds a recording for a text.
@@ -54,11 +56,14 @@ const ARPABET = {
   red: "R EH1 D", blue: "B L UW1", yellow: "Y EH1 L OW0", green: "G R IY1 N", orange: "AO1 R AH0 N JH",
   purple: "P ER1 P AH0 L", pink: "P IH1 NG K", brown: "B R AW1 N", black: "B L AE1 K", white: "W AY1 T",
   gray: "G R EY1",
+  shirt: "SH ER1 T", pants: "P AE1 N T S", dress: "D R EH1 S", shoes: "SH UW1 Z", hat: "HH AE1 T", socks: "S AA1 K S",
+  coat: "K OW1 T", scarf: "S K AA1 R F", gloves: "G L AH1 V Z", skirt: "S K ER1 T", boots: "B UW1 T S",
+  shorts: "SH AO1 R T S",
 };
 
 // The default recording: multilingual model, cheerful single word.
 const MAIN = (w) =>
-  w.phrase
+  w.phrase || w.englishOnly
     ? // English-only model: the one the owner picked most often when fixing pronunciation (take C).
       { text: `${w.en}!`, model_id: "eleven_turbo_v2" }
     : { text: `${w.en}!`, model_id: "eleven_multilingual_v2", language_code: "en" };

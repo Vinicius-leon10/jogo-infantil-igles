@@ -667,7 +667,7 @@ test("R38 versão de teste: Área dos Pais abre sem a conta; a real continua ped
   await expect(page.getByText(/Quanto é/)).toBeVisible();
 });
 
-test("R39 versão de teste: Área dos Pais lista todos os animais, números e cores com imagem e toca o áudio de cada um", async ({
+test("R39 versão de teste: Área dos Pais lista todos os animais, números, cores e roupas com imagem e toca o áudio de cada um", async ({
   page,
 }) => {
   await allowVoiceClips(page);
@@ -675,9 +675,9 @@ test("R39 versão de teste: Área dos Pais lista todos os animais, números e co
   await page.getByRole("button", { name: "Área dos pais" }).click();
   await page.getByRole("button", { name: "Falas" }).click();
   const words = page.getByTestId("all-words").getByRole("button");
-  await expect(words).toHaveCount(36);
-  await expect(page.getByTestId("all-words").locator("img")).toHaveCount(36);
-  for (const name of ["Elephant", "Ten", "Purple"]) {
+  await expect(words).toHaveCount(48);
+  await expect(page.getByTestId("all-words").locator("img")).toHaveCount(48);
+  for (const name of ["Elephant", "Ten", "Purple", "Scarf"]) {
     const before = (await clips(page)).length;
     await page.getByRole("button", { name: `Ouvir ${name}` }).click();
     await expect.poll(async () => (await clips(page)).length).toBeGreaterThan(before);
@@ -1189,3 +1189,13 @@ for (const [w, h] of [[375, 667], [320, 568], [430, 932], [768, 1024]]) {
     await fits();
   });
 }
+
+test("R60 nível 4: as roupas são ditas pelo áudio gravado, não pela voz do aparelho", async ({ page }) => {
+  await allowVoiceClips(page);
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307)] });
+  await openPhase(page, "Roupa 1", "Nível 4");
+  await expect.poll(async () => (await clips(page)).length).toBeGreaterThan(0);
+  await finishLearning(page);
+  await page.waitForTimeout(800);
+  expect((await said(page)).map((s) => s.text)).toEqual([]);
+});

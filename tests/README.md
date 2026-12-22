@@ -64,6 +64,7 @@ Rodar: `npm test` (gera as duas versões do app, abre um Chromium em tamanho de 
 | R57 | Mapa ilustrado: cada nível tem o seu céu, cada fase concluída traz uma figura para o jardim, e fechar a Área dos Pais devolve o céu da tela | "Uma repaginada no jogo" |
 | R58 | Área dos Pais mostra quantas palavras a criança já aprendeu e as que precisa treinar | "Uma repaginada no jogo" |
 | R59 | Em celular pequeno, celular grande e tablet nenhuma tela rola para o lado nem corta botão ou texto | "Uma repaginada no jogo" |
+| R60 | Nível 4: as roupas são ditas pelo áudio gravado, não pela voz do aparelho | "Coloque as vozes no jogo das roupas" |
 
 (R14 ficou dentro do R02.)
 

@@ -39,10 +39,10 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
 - Conteúdo: nível 1 = animais (10 fases, Macieira), nível 2 = números 0–10 (7 fases, Cerejeira), nível 3 = cores
   (11: red, blue, yellow, green, orange, purple, pink, brown, black, white, gray; 7 fases "Cor N", IDs 301+, Laranjeira).
   Nível 4 = roupas (12: shirt, pants, shoes, hat, socks, dress, coat, boots, shorts, skirt, gloves, scarf; 8 fases
-  "Roupa N", IDs 401+, Ipê-amarelo) — publicado na oficial pelo PR #8 a pedido do dono (ainda sem voz gravada:
-  usa a voz do aparelho, que o silencioso corta). Figuras do dono em `src/assets/clothes/<id>.webp` (prompts em
+  "Roupa N", IDs 401+, Ipê-amarelo) — publicado na oficial pelo PR #8 a pedido do dono (lá ainda sem voz gravada:
+  usa a voz do aparelho, que o silencioso corta). Vozes gravadas prontas SÓ no teste até o dono pedir para publicar. Figuras do dono em `src/assets/clothes/<id>.webp` (prompts em
   `nivel-4/prompts-imagens.md` nos arquivos do projeto). Roupa branca (meias) some no `cutout.py`: foi recortada
-  fechando os vãos do contorno antes de apagar o fundo. Faltam as vozes gravadas (make-voices.mjs).
+  fechando os vãos do contorno antes de apagar o fundo.
   Cômodos, casa e as histórias estão fora por enquanto (as histórias já podem voltar: dependiam das cores).
 - Figuras das cores: o dono mandou a mancha azul; as outras saem dela com `python3 scripts/recolor.py <azul.png>
   <saida.png> <#cor|white|black|gray>` (mantém brilho, sombra e rostinho; branco ganha borda cinza).
@@ -101,7 +101,9 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
   As recortadas ficam ~0,5 s (mais rápidas que a atual, 0,8 s): se o dono achar rápido, slow-voice.py.
 - Orange: o dono escolheu N (recortada de "Orange is the word.", turbo_v2), já em `src/assets/voice/orange.mp3`.
   Para palavras com fim forte demais, gravar dentro de frase e recortar (takes n–q) funcionou melhor que cortar.
-- Em avaliação agora: nada. Pendente: vozes gravadas das roupas (precisa de ELEVENLABS_API_KEY no ambiente).
+- Roupas: gravadas com turbo_v2 (`englishOnly` em make-voices.mjs, o modelo que o dono mais escolheu); volume de pants
+  (+4 dB) e hat (-3 dB) ajustado à mão com ffmpeg — refazer se regravar com `--force`.
+- Em avaliação agora: nada (o dono ainda vai ouvir as roupas).
 
 ## Visual
 - Repaginada de dez/2026 (pedido do dono: "muito mais bonito e chamativo", mantendo conceito e história). Na oficial
