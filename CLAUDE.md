@@ -104,6 +104,19 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
 - Em avaliação agora: nada. Pendente: vozes gravadas das roupas (precisa de ELEVENLABS_API_KEY no ambiente).
 
 ## Visual
+- Repaginada de dez/2026 (pedido do dono: "muito mais bonito e chamativo", mantendo conceito e história). Está no
+  branch `claude/project-thread-5ppa29` e no link de teste; só vai para a oficial quando o dono pedir.
+  - Cada nível é um mundo ilustrado (`src/data/worlds.ts`: céu, morros, cor dos botões, figuras do cartão):
+    1 fazendinha, 2 vale das cerejeiras, 3 pomar com arco-íris, 4 vila do ipê. Nível novo = um mundo novo ali e um
+    enfeite em `Scene.tsx` (`BackDecor`, `FrontDecor`, `MapDecor`); os desenhos ficam em `SceneryParts.tsx`.
+  - `Scene` = fundo de tela inteira; `Ground` = morros presos aos pés dos personagens (fase, resultado, árvore);
+    `usePageColors` pinta atrás do relógio do iPhone com a cor do céu da tela.
+  - Mascote (`Sprout.tsx`) no estilo das figuras do dono (olhos grandes castanhos, contorno fino): `wave` acena,
+    `watering` segura o regador. O ícone do app (`scripts/sprout-icon.svg`) é o mesmo desenho.
+  - Planta bloqueada = "dormindo" (verde-água, com cadeado); a árvore-meta do mapa dorme e acorda ao completar.
+  - Fase concluída: estrelas embaixo da planta e a primeira palavra da fase vira uma figura no jardim.
+  - Botões, barra de progresso, balão de fala e cabeçalhos compartilhados: `src/components/ui.tsx`. A música é o botão
+    redondo no topo. Telas baixas (iPhone SE) usam a variante `short:`.
 - Paleta "Dia ensolarado" (escolhida pelo dono): céu azul-claro → creme, cartões brancos, verde-grama `--sprout`
   (texto verde usa `--sprout-ink`), amarelo-sol, coral e azul. Tema único claro; mapa é um campo de dia.
 - Botões "fofinhos" 3D: classes `btn-3d` (verde) e `btn-3d-soft` / `btn-3d-blue` / `btn-3d-coral`; texto escuro

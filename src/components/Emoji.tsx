@@ -40,3 +40,18 @@ export function Emoji({ char, label, className }: Props) {
     />
   );
 }
+
+/** A word's figure used as decoration (screen readers skip it). */
+export function WordFigure({ id, size, className, style }: { id: string; size: number | string; className?: string; style?: React.CSSProperties }) {
+  const src = artById[id];
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      draggable={false}
+      className={`select-none ${className ?? ""}`}
+      style={{ width: size, height: size, objectFit: "contain", ...style }}
+    />
+  );
+}

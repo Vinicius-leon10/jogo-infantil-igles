@@ -1,34 +1,31 @@
-import { ArrowLeft, Star, Flame, BookOpen, ChevronRight } from "lucide-react";
+import { ChevronRight, Lock, Star } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { phases as allPhases, levels } from "@/data/content";
+import { worldOf } from "@/data/worlds";
 import { useProgress } from "@/hooks/useProgress";
-import { Sprout } from "./Sprout";
+import { WordFigure } from "./Emoji";
 import { Plant } from "./Plant";
-import { MusicToggle } from "./MusicToggle";
+import { MapDecor, MapScenery, WIDE_DROP } from "./Scene";
+import { Sprout } from "./Sprout";
+import { BackButton, GroundShadow, MainButton, TopBar, accentVars } from "./ui";
 
 type Props = {
   levelId: number;
   onSelectPhase: (id: number) => void;
   onBackToLevels: () => void;
-  onOpenStories?: () => void;
   onSelectLevel?: (id: number) => void;
 };
 
 // Horizontal position of each phase's plant (fraction of the free width), repeating up the map.
 const ZIGZAG = [0.15, 0.5, 0.85, 0.5];
 
-// Sunny sky with clouds at the top, a meadow in the middle and soil at the bottom, where phase 1 starts.
-const TERRAIN = `
-  radial-gradient(circle 34px at 86% 70px, #ffe36e 98%, transparent 100%),
-  radial-gradient(circle 70px at 86% 70px, #fff3a855 60%, transparent 100%),
-  radial-gradient(ellipse 70px 22px at 18% 90px, #ffffffe6 60%, transparent 62%),
-  radial-gradient(ellipse 52px 18px at 27% 76px, #ffffffe6 60%, transparent 62%),
-  radial-gradient(ellipse 80px 24px at 60% 150px, #ffffffcc 60%, transparent 62%),
-  linear-gradient(180deg, #8fd3ff 0%, #bfe9ff 12%, #dff4ff 22%, #b9e98a 32%, #95d870 55%, #7cc85c 80%, #b08356 100%)`;
+const PLANT = 128;
+const SPROUT = 78;
 
-export function WorldMap({ levelId, onSelectPhase, onBackToLevels, onOpenStories, onSelectLevel }: Props) {
+export function WorldMap({ levelId, onSelectPhase, onBackToLevels, onSelectLevel }: Props) {
   const { progress, isUnlocked } = useProgress();
   const level = levels.find((l) => l.id === levelId) ?? levels[0];
+  const world = worldOf(level);
   const phases = allPhases.filter((p) => p.level === level.id);
   const stages = phases.length;
   const lastPhase = phases[phases.length - 1];
@@ -72,7 +69,7 @@ export function WorldMap({ levelId, onSelectPhase, onBackToLevels, onOpenStories
         setTrail({ d, w: c.width, h: c.height });
       }
       const plot = plotRefs.current[currentPhase]?.getBoundingClientRect();
-      if (plot) setSprout({ top: plot.top - c.top - 34, left: Math.min(c.width - 56, plot.right - c.left - 22) });
+      if (plot) setSprout({ top: plot.top - c.top + 26, left: Math.min(c.width - SPROUT, plot.right - c.left - 26) });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -111,71 +108,38 @@ export function WorldMap({ levelId, onSelectPhase, onBackToLevels, onOpenStories
   }, [currentPhase]);
 
   return (
-    <div className="min-h-screen pb-10" style={{ background: TERRAIN, backgroundColor: "#bfe9ff" }}>
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-background/60 border-b border-border">
-        <div className="mx-auto max-w-md px-5 py-4 flex items-center gap-3">
-          <button
-            onClick={onBackToLevels}
-            className="size-10 rounded-full bg-card flex items-center justify-center btn-3d btn-3d-soft"
-            aria-label="Voltar aos níveis"
-          >
-            <ArrowLeft className="size-5" />
-          </button>
-          <Sprout size={36} mood="happy" className="animate-float" />
-          <div className="flex-1 min-w-0">
-            <h1 className="text-base font-bold leading-tight truncate">{level.title}</h1>
-            <p className="text-[10px] text-muted-foreground truncate">{level.subtitle}</p>
-          </div>
-          <div className="flex items-center gap-1.5 text-sm">
-            {onOpenStories && (
-              <button
-                onClick={onOpenStories}
-                className="size-9 rounded-full bg-card flex items-center justify-center btn-3d btn-3d-soft"
-                aria-label="Histórias"
-              >
-                <BookOpen className="size-4 text-primary" />
-              </button>
-            )}
-            <span className="flex items-center gap-1 font-bold" style={{ color: "var(--amber)" }}>
-              <Star className="size-4 fill-current" />
-              {progress.xp}
-            </span>
-            <span className="flex items-center gap-1 font-bold" style={{ color: "var(--pink)" }}>
-              <Flame className="size-4 fill-current" />
-              {progress.streak}
-            </span>
-          </div>
-        </div>
-      </header>
+    <div className="relative min-h-screen pb-10" style={accentVars(world)}>
+      <MapScenery world={world} skyHeight={250} />
+      <TopBar left={<BackButton onClick={onBackToLevels} label="Voltar aos níveis" />} title={level.title} subtitle={world.topic} />
 
-      <div className="mx-auto max-w-md px-5 pt-6">
-        {/* The level's tree, waiting at the top of the trail. */}
-        <section className="text-center mb-4" data-testid="tree-goal">
-          <div className={treeDone ? "animate-float" : ""}>
-            <Plant stage={stages} stages={stages} kind={level.tree} size={190} dim={!treeDone} className="mx-auto" />
+      <div className="relative mx-auto max-w-md px-5">
+        {/* The level's tree, waiting at the top of the trail: asleep until every phase is done. */}
+        <section className="text-center mb-2" style={{ paddingTop: WIDE_DROP }} data-testid="tree-goal">
+          <div className={treeDone ? "bob" : ""}>
+            <Plant stage={stages} stages={stages} kind={level.tree} size={252} dim={!treeDone} face className="mx-auto" />
           </div>
           {treeDone && (
-            <>
-              <h2 className="text-2xl font-bold">Sua {level.treeName} está completa! 🎉</h2>
+            <div className="toy-card relative mx-auto max-w-xs px-5 pt-4 pb-5 -mt-1 mb-6">
+              <h2 className="text-[22px] font-bold leading-tight text-balance">
+                {level.treeArticle === "a" ? "Sua" : "Seu"} {level.treeName} está {level.treeArticle === "a" ? "completa" : "completo"}! 🎉
+              </h2>
               {nextLevel && onSelectLevel && (
-                <button
-                  onClick={() => onSelectLevel(nextLevel.id)}
-                  className="mt-3 inline-flex items-center gap-1 rounded-full px-6 py-3 font-extrabold btn-3d"
-                  style={{ background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))", color: "var(--primary-foreground)" }}
-                >
-                  Ir para o {nextLevel.title} <ChevronRight className="size-5" />
-                </button>
+                <MainButton onClick={() => onSelectLevel(nextLevel.id)} className="mt-3 !py-3 !text-lg">
+                  Ir para o {nextLevel.title} <ChevronRight className="size-5" strokeWidth={3} />
+                </MainButton>
               )}
-            </>
+            </div>
           )}
         </section>
 
         <div className="relative" ref={containerRef}>
           {trail && (
-            <svg className="absolute inset-0 pointer-events-none" width={trail.w} height={trail.h} aria-hidden="true">
-              <path d={trail.d} stroke="#5e3f2a" strokeWidth="34" fill="none" strokeLinecap="round" opacity="0.9" />
-              <path d={trail.d} stroke="#8a5d3d" strokeWidth="24" fill="none" strokeLinecap="round" />
-              <path d={trail.d} stroke="#b8875c" strokeWidth="3" fill="none" strokeLinecap="round" strokeDasharray="2 12" />
+            <svg className="absolute inset-0 pointer-events-none" width={trail.w} height={trail.h} aria-hidden="true" style={{ overflow: "visible" }}>
+              <path d={trail.d} stroke="#00000018" strokeWidth="46" fill="none" strokeLinecap="round" transform="translate(0 5)" />
+              <path d={trail.d} stroke="#e2b877" strokeWidth="44" fill="none" strokeLinecap="round" />
+              <path d={trail.d} stroke="#fbe3b2" strokeWidth="34" fill="none" strokeLinecap="round" />
+              <path d={trail.d} stroke="#e9c78c" strokeWidth="9" fill="none" strokeLinecap="round" strokeDasharray="1 30" />
+              <path d={trail.d} stroke="#fff6df" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray="1 43" transform="translate(9 0)" />
             </svg>
           )}
 
@@ -185,25 +149,32 @@ export function WorldMap({ levelId, onSelectPhase, onBackToLevels, onOpenStories
               style={{
                 top: sprout.top,
                 left: sprout.left,
-                width: 56,
-                height: 56,
+                width: SPROUT,
+                height: SPROUT,
                 transition: "top 1.1s cubic-bezier(.6,.2,.2,1), left 1.1s cubic-bezier(.6,.2,.2,1)",
               }}
               aria-hidden="true"
             >
-              <div className={walking ? "" : "animate-float"} style={walking ? { animation: "float 0.45s ease-in-out infinite" } : undefined}>
-                <Sprout size={56} mood="excited" />
+              <GroundShadow width={54} />
+              <div className={walking ? "relative" : "relative animate-hop"} style={walking ? { animation: "float 0.45s ease-in-out infinite" } : undefined}>
+                <Sprout size={SPROUT} mood="excited" wave={!walking} />
               </div>
             </div>
           )}
 
           {/* Last phase on top, phase 1 at the bottom: the child climbs as the plant grows.
               No text: each phase is just its plant, a chunky 3D button; the current one beckons. */}
-          <ul className="space-y-3 relative" data-testid="phase-map">
+          <ul className="space-y-1 relative" data-testid="phase-map">
             {[...phases].reverse().map((phase) => {
               const idx = phases.indexOf(phase);
               const unlocked = isUnlocked(phase.id);
+              const result = progress.phases[phase.id];
               const isCurrent = phase.id === currentPhase && !treeDone; // nothing left to do once the tree is complete
+              const spot = ZIGZAG[idx % ZIGZAG.length];
+              // The scenery goes on the empty side; in the middle rows it alternates.
+              const decorLeft = spot > 0.5 || (spot === 0.5 && idx % 4 === 1);
+              // A finished phase brings one of its words to live in the garden.
+              const friend = result?.completed && phase.id !== currentPhase ? phase.learnWordIds[0] : undefined;
 
               return (
                 <li
@@ -212,26 +183,62 @@ export function WorldMap({ levelId, onSelectPhase, onBackToLevels, onOpenStories
                     phaseRefs.current[phase.id] = el;
                   }}
                   // Zigzag up the meadow: left, middle, right, middle…
-                  style={{ paddingLeft: `calc((100% - 120px) * ${ZIGZAG[idx % ZIGZAG.length]})` }}
+                  className="relative"
+                  style={{ paddingLeft: `calc((100% - ${PLANT}px) * ${spot})` }}
                 >
+                  <div
+                    className="absolute pointer-events-none"
+                    style={{ width: spot === 0.5 ? 104 : 128, height: spot === 0.5 ? 104 : 128, bottom: spot === 0.5 ? 26 : 8, [decorLeft ? "left" : "right"]: spot === 0.5 ? -14 : -6 }}
+                  >
+                    <MapDecor world={world} index={idx} />
+                  </div>
+                  {friend && (
+                    <div
+                      className="absolute pointer-events-none z-10"
+                      style={{ width: 62, bottom: -2, left: `calc((100% - ${PLANT}px) * ${spot} + ${decorLeft && spot > 0.5 ? -46 : PLANT - 20}px)` }}
+                      data-friend={friend}
+                    >
+                      <GroundShadow width={42} />
+                      <WordFigure id={friend} size={62} className="relative bob" style={{ animationDelay: `${-idx * 0.7}s` }} />
+                    </div>
+                  )}
                   <button
                     onClick={() => unlocked && onSelectPhase(phase.id)}
                     disabled={!unlocked}
                     data-phase={phase.id}
                     data-current={isCurrent || undefined}
                     aria-label={phase.title}
-                    className={`block phase-sprout ${unlocked ? "cursor-pointer" : "cursor-not-allowed"}`}
+                    className={`relative block phase-sprout ${unlocked ? "cursor-pointer" : "cursor-not-allowed"}`}
                   >
                     <div
                       ref={(el) => {
                         plotRefs.current[phase.id] = el;
                       }}
                       className={isCurrent ? "animate-beckon" : undefined}
-                      // Locked plants are grey but solid, so the trail doesn't show through them.
-                      style={unlocked ? undefined : { filter: "grayscale(1) brightness(1.15)" }}
                     >
-                      <Plant stage={idx + 1} stages={stages} kind={level.tree} size={120} />
+                      <Plant stage={idx + 1} stages={stages} kind={level.tree} size={PLANT} dim={!unlocked} />
                     </div>
+                    {!unlocked && (
+                      <span
+                        className="absolute left-1/2 bottom-0 -translate-x-1/2 size-8 rounded-full bg-card flex items-center justify-center"
+                        style={{ boxShadow: "0 3px 0 #1f2a4422" }}
+                        aria-hidden="true"
+                      >
+                        <Lock className="size-4" strokeWidth={3} style={{ color: "#7d97aa" }} />
+                      </span>
+                    )}
+                    {result?.completed && (
+                      <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 flex rounded-full bg-card px-1.5 py-0.5" style={{ boxShadow: "0 3px 0 #1f2a4422" }} aria-hidden="true">
+                        {[1, 2, 3].map((n) => (
+                          <Star
+                            key={n}
+                            className="size-[17px]"
+                            strokeWidth={2.5}
+                            style={n <= result.stars ? { fill: "var(--accent)", color: "var(--amber)" } : { fill: "#e6edf7", color: "#d2ddea" }}
+                          />
+                        ))}
+                      </span>
+                    )}
                   </button>
                 </li>
               );
@@ -239,9 +246,7 @@ export function WorldMap({ levelId, onSelectPhase, onBackToLevels, onOpenStories
           </ul>
         </div>
 
-        <div className="h-8" />
-
-        <MusicToggle />
+        <div className="h-6" />
       </div>
     </div>
   );

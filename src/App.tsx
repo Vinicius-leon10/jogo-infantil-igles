@@ -13,11 +13,14 @@ import { ResultScreen } from "@/components/ResultScreen";
 import { ChildSetupScreen } from "@/components/ChildSetupScreen";
 import { ParentArea } from "@/components/ParentArea";
 import { MemoryGame } from "@/components/MemoryGame";
+import { Scene } from "@/components/Scene";
 import { Sprout } from "@/components/Sprout";
+import { Logo } from "@/components/ui";
 import { WelcomeSplash } from "@/components/WelcomeSplash";
 import { StoriesScreen } from "@/components/StoriesScreen";
 import { StoryReader } from "@/components/StoryReader";
 import { TreeComplete } from "@/components/TreeComplete";
+import { worlds } from "@/data/worlds";
 import type { Story } from "@/data/stories";
 import { setMusicWanted } from "@/lib/sound";
 import { stopAllSpeech } from "@/hooks/useTTS";
@@ -53,27 +56,11 @@ function ScrollToTop({ screenKey }: { screenKey: string }) {
 
 function LoadingSplash() {
   return (
-    <div className="min-h-screen bg-aurora flex flex-col items-center justify-center gap-5">
-      <div className="animate-float">
-        <Sprout size={140} mood="excited" />
-      </div>
-      <div className="text-center">
-        <h1
-          className="text-4xl font-bold"
-          style={{ fontFamily: "Fredoka, sans-serif", color: "var(--sprout-ink)" }}
-        >
-          Sprout
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">Aprenda inglês, broto a broto</p>
-      </div>
-      <div className="flex gap-1.5 mt-2">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="w-2 h-2 rounded-full bg-primary"
-            style={{ animation: `pulse 1.2s ease-in-out ${i * 0.2}s infinite` }}
-          />
-        ))}
+    <div className="relative min-h-screen flex flex-col items-center justify-center gap-6">
+      <Scene world={worlds[0]} />
+      <Sprout size={150} mood="excited" className="relative animate-hop" />
+      <div className="relative">
+        <Logo size={64} />
       </div>
     </div>
   );
@@ -230,6 +217,7 @@ export function App() {
     // Stories are hidden for now: every story needs colour words, which left the game.
     screenNode = (
       <LevelsScreen
+        childName={profile.name}
         onSelectLevel={selectLevel}
         onOpenParents={() => setParentsOpen(true)}
       />
@@ -271,10 +259,11 @@ export function App() {
       />
     );
   } else if (screen === "learn") {
-    screenNode = <LearnScreen words={learnWords} onDone={goQuiz} onBack={goBackHome} />;
+    screenNode = <LearnScreen level={phase.level} words={learnWords} onDone={goQuiz} onBack={goBackHome} />;
   } else if (screen === "quiz") {
     screenNode = (
       <QuizScreen
+        level={phase.level}
         pool={pool}
         questions={questions}
         onFinish={finishQuiz}
@@ -285,6 +274,7 @@ export function App() {
   } else if (screen === "minigame") {
     screenNode = (
       <MemoryGame
+        level={phase.level}
         words={questions.slice(0, 6)}
         onDone={finishMinigame}
         onBack={finishMinigame}

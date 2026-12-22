@@ -60,6 +60,10 @@ Rodar: `npm test` (gera as duas versões do app, abre um Chromium em tamanho de 
 | R53 | Figuras em WebP (leves) e o app abre sem internet depois da primeira visita, com figuras e áudios de palavras nunca abertas | Análise do app: figuras pesadas, sem modo offline |
 | R54 | A tela de aprender não mostra a transcrição fonética (/faɪv/): só a palavra em inglês e a tradução | "Tire esse texto com escrita ruim" |
 | R55 | Nível 4 = roupas: bloqueado até completar a Laranjeira; depois 8 fases "Roupa N" com as figuras das roupas, que só perguntam as 12 roupas | "Novo nível 4 (roupas)" |
+| R56 | O Ipê-amarelo é tratado no masculino ("Você completou o Ipê-amarelo", "Seu Ipê-amarelo está completo"); as outras árvores continuam no feminino | Achado na repaginada: aparecia "Sua Ipê-amarelo está completa" |
+| R57 | Mapa ilustrado: cada nível tem o seu céu, cada fase concluída traz uma figura para o jardim, e fechar a Área dos Pais devolve o céu da tela | "Uma repaginada no jogo" |
+| R58 | Área dos Pais mostra quantas palavras a criança já aprendeu e as que precisa treinar | "Uma repaginada no jogo" |
+| R59 | Em celular pequeno, celular grande e tablet nenhuma tela rola para o lado nem corta botão ou texto | "Uma repaginada no jogo" |
 
 (R14 ficou dentro do R02.)
 

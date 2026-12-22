@@ -1,156 +1,59 @@
 import { useState } from "react";
-import { Sprout } from "./Sprout";
 import type { ChildProfileInput } from "@/hooks/useChildProfile";
+import { worlds } from "@/data/worlds";
+import { ProfileFields, type ProfileDraft } from "./ProfileFields";
+import { Scene } from "./Scene";
+import { Sprout } from "./Sprout";
+import { Bubble, MainButton } from "./ui";
 
 type Props = {
   onSave: (input: ChildProfileInput) => Promise<unknown>;
-  initial?: Partial<ChildProfileInput>;
 };
 
-export function ChildSetupScreen({ onSave, initial }: Props) {
-  const [name, setName] = useState(initial?.name ?? "");
-  const [age, setAge] = useState<number>(initial?.age ?? 5);
-  const [sex, setSex] = useState<"boy" | "girl" | null>(initial?.sex ?? null);
-  const [canRead, setCanRead] = useState<boolean | null>(
-    initial?.can_read === undefined ? null : initial.can_read,
-  );
+export function ChildSetupScreen({ onSave }: Props) {
+  const [draft, setDraft] = useState<ProfileDraft>({ name: "", age: 5, sex: null, can_read: null });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const trimmed = name.trim();
-  const valid = trimmed.length >= 1 && trimmed.length <= 30 && sex !== null && canRead !== null && age >= 1 && age <= 18;
+  const { age, sex, can_read } = draft;
+  const name = draft.name.trim();
+  const valid = name.length >= 1 && name.length <= 30 && sex !== null && can_read !== null && age >= 1 && age <= 18;
 
   const handleSubmit = async () => {
-    if (!valid || sex === null || canRead === null) return;
+    if (!valid || sex === null || can_read === null) return;
     setSaving(true);
     setError(null);
     try {
-      await onSave({ name: trimmed, age, sex, can_read: canRead });
-    } catch (e) {
+      await onSave({ name, age, sex, can_read });
+    } catch {
       setError("Não conseguimos salvar. Tente novamente.");
       setSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-aurora flex flex-col px-6 py-8">
-      <header className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <Sprout size={48} />
-          <h1 className="text-xl font-bold" style={{ fontFamily: "Fredoka, sans-serif" }}>
-            Sobre a criança
-          </h1>
-        </div>
-      </header>
-
-      <p className="text-sm text-muted-foreground mb-6">
-        Vamos personalizar o aprendizado do seu pequeno broto 🌱
-      </p>
-
-      <div className="space-y-6 flex-1">
-        {/* Name */}
-        <div>
-          <label className="block text-xs uppercase tracking-wider font-bold text-muted-foreground mb-2">
-            Nome da criança
-          </label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={30}
-            placeholder="Ex.: Lia"
-            className="w-full rounded-2xl bg-card px-4 py-4 text-lg font-bold outline-none focus:ring-2"
-            style={{ caretColor: "var(--sprout)" }}
-          />
+    <div className="relative min-h-screen flex flex-col">
+      <Scene world={worlds[0]} height="300px" />
+      <div className="relative mx-auto w-full max-w-md px-4 pt-5 pb-8 flex-1 flex flex-col">
+        <div className="flex items-center gap-4 mb-5 pl-1">
+          <Sprout size={104} mood="excited" wave className="shrink-0" />
+          <Bubble className="flex-1">
+            <h1 className="text-xl font-bold leading-tight">Oi! Eu sou o Sprout.</h1>
+            <p className="text-[15px] font-semibold text-muted-foreground leading-snug">Quem vai brincar comigo?</p>
+          </Bubble>
         </div>
 
-        {/* Age */}
-        <div>
-          <label className="block text-xs uppercase tracking-wider font-bold text-muted-foreground mb-2">
-            Idade: <span style={{ color: "var(--sprout-ink)" }}>{age} anos</span>
-          </label>
-          <input
-            type="range"
-            min={1}
-            max={12}
-            value={age}
-            onChange={(e) => setAge(Number(e.target.value))}
-            className="w-full accent-[var(--sprout)]"
-          />
-          <div className="flex justify-between text-xs text-muted-foreground mt-1">
-            <span>1</span><span>12</span>
-          </div>
+        <div className="toy-card p-5">
+          <ProfileFields value={draft} onChange={setDraft} />
+          {error && <p className="mt-4 text-sm text-destructive font-semibold">{error}</p>}
         </div>
 
-        {/* Sex */}
-        <div>
-          <label className="block text-xs uppercase tracking-wider font-bold text-muted-foreground mb-2">
-            Quem é o brotinho?
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <Choice active={sex === "boy"} onClick={() => setSex("boy")} emoji="👦" label="Menino" />
-            <Choice active={sex === "girl"} onClick={() => setSex("girl")} emoji="👧" label="Menina" />
-          </div>
+        <div className="mt-6">
+          <MainButton onClick={handleSubmit} disabled={!valid || saving}>
+            {saving ? "Salvando..." : "Começar a aventura 🚀"}
+          </MainButton>
         </div>
-
-        {/* Reading */}
-        <div>
-          <label className="block text-xs uppercase tracking-wider font-bold text-muted-foreground mb-2">
-            Já sabe ler?
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <Choice active={canRead === true} onClick={() => setCanRead(true)} emoji="📖" label="Sim, já leio" />
-            <Choice active={canRead === false} onClick={() => setCanRead(false)} emoji="🎧" label="Ainda não" />
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            Se ainda não lê, os exercícios mostram só imagem e som.
-          </p>
-        </div>
-
-        {error && <p className="text-sm text-destructive font-semibold">{error}</p>}
       </div>
-
-      <button
-        onClick={handleSubmit}
-        disabled={!valid || saving}
-        className="mt-6 w-full rounded-2xl py-4 font-bold text-lg transition-transform btn-3d disabled:opacity-40 disabled:saturate-50"
-        style={{
-          background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))",
-          color: "var(--primary-foreground)",
-        }}
-      >
-        {saving ? "Salvando..." : "Começar a aventura 🚀"}
-      </button>
     </div>
-  );
-}
-
-function Choice({
-  active,
-  onClick,
-  emoji,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  emoji: string;
-  label: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="rounded-3xl p-4 text-center transition-all btn-3d btn-3d-soft"
-      style={
-        active
-          ? {
-              background: "color-mix(in oklab, var(--sprout) 25%, var(--card))",
-              boxShadow: "0 0 0 2px var(--sprout)",
-            }
-          : { background: "var(--card)" }
-      }
-    >
-      <div className="text-4xl mb-1">{emoji}</div>
-      <div className="text-sm font-bold">{label}</div>
-    </button>
   );
 }

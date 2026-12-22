@@ -35,7 +35,8 @@ instalação na tela inicial dependem disso.
 | `src/data/content.ts` | Palavras, categorias, fases e níveis |
 | `src/data/stories.ts` | As 6 histórias |
 | `src/App.tsx` | Controle das telas (níveis → mapa → intro → aprender → quiz → resultado → memória) |
-| `src/components/` | Telas e mascote |
+| `src/data/worlds.ts` | O visual de cada nível (céu, morros, cores) |
+| `src/components/` | Telas, mascote, cenários (`Scene`, `SceneryParts`) e botões (`ui`) |
 | `src/hooks/` | Perfil, progresso, voz (TTS) e microfone |
 | `src/lib/storage.ts` | Helpers de `localStorage` |
 | `scripts/make-icons.mjs` | Gera os ícones PNG/ICO a partir de `scripts/sprout-icon.svg` |
