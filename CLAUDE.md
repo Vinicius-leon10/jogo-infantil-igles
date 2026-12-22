@@ -104,8 +104,8 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
 - Em avaliação agora: nada. Pendente: vozes gravadas das roupas (precisa de ELEVENLABS_API_KEY no ambiente).
 
 ## Visual
-- Repaginada de dez/2026 (pedido do dono: "muito mais bonito e chamativo", mantendo conceito e história). Está no
-  branch `claude/project-thread-5ppa29` e no link de teste; só vai para a oficial quando o dono pedir.
+- Repaginada de dez/2026 (pedido do dono: "muito mais bonito e chamativo", mantendo conceito e história). Na oficial
+  desde 22/12/2026 (PR do branch `claude/project-thread-5ppa29`, a pedido do dono).
   - Cada nível é um mundo ilustrado (`src/data/worlds.ts`: céu, morros, cor dos botões, figuras do cartão):
     1 fazendinha, 2 vale das cerejeiras, 3 pomar com arco-íris, 4 vila do ipê. Nível novo = um mundo novo ali e um
     enfeite em `Scene.tsx` (`BackDecor`, `FrontDecor`, `MapDecor`); os desenhos ficam em `SceneryParts.tsx`.
