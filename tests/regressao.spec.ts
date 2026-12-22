@@ -1093,3 +1093,99 @@ test("R55 nível 4 = roupas: liberado ao completar a Laranjeira, 8 fases, figura
   }
   await expect(page.getByText("100%")).toBeVisible();
 });
+
+test("R56 o Ipê-amarelo é masculino: 'o Ipê-amarelo', 'seu', 'completo' (e a Macieira continua feminina)", async ({ page }) => {
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307), ...range(401, 407)] });
+  await openPhase(page, "Roupa 8", "Nível 4");
+  await finishLearning(page);
+  await playQuiz(page);
+  await page.getByText("Continuar a jornada").click();
+  await expect(page.getByTestId("tree-complete")).toContainText("Você completou o Ipê-amarelo");
+  await page.getByRole("button", { name: "Ver meu Ipê-amarelo" }).click();
+  await expect(page.getByTestId("tree-goal")).toContainText("Seu Ipê-amarelo está completo!");
+  await page.getByRole("button", { name: "Voltar aos níveis" }).click();
+  await page.getByRole("button", { name: /Nível 1/ }).first().click();
+  await expect(page.getByTestId("tree-goal")).toContainText("Sua Macieira está completa!");
+});
+
+test("R57 mapa é um mundo ilustrado: cada nível tem o seu céu, e cada fase concluída traz uma figura para o jardim", async ({ page }) => {
+  await seed(page, { completed: [...range(1, 10), 201, 202] });
+  const sky = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--page-top"));
+  const map = page.getByTestId("phase-map");
+  await page.getByRole("button", { name: /Nível 1/ }).first().click();
+  await expect(map.locator("[data-friend]").first()).toBeVisible();
+  const first = await sky();
+  await page.getByRole("button", { name: "Voltar aos níveis" }).click();
+  await page.getByRole("button", { name: /Nível 2 Números/ }).click();
+  // Phases 1 and 2 are done: "zero" (first word of phase 1) and "five" (the new word of phase 2).
+  await expect(map.locator("[data-friend]")).toHaveCount(2);
+  await expect(map.locator('[data-friend="zero"] img')).toBeVisible();
+  await expect(map.locator('[data-friend="five"] img')).toBeVisible();
+  expect(await sky()).not.toBe(first);
+  // Closing the parents' area gives the screen its own sky back.
+  await page.getByRole("button", { name: "Voltar aos níveis" }).click();
+  await expect(page.getByText("Escolha seu nível")).toBeVisible();
+  await expect.poll(sky).toBe(first);
+  await page.getByRole("button", { name: "Área dos pais" }).click();
+  await expect.poll(sky).not.toBe(first);
+  await page.getByRole("button", { name: "Fechar" }).click();
+  await expect.poll(sky).toBe(first);
+});
+
+test("R58 Área dos Pais mostra quantas palavras a criança já aprendeu e as que precisa treinar", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem("teste:sprout-profile", JSON.stringify({ id: "local", name: "Lia", age: 5, sex: "girl", can_read: true }));
+    const done = { stars: 3, bestScore: 100, completed: true, attempts: 1 };
+    localStorage.setItem(
+      "teste:sprout-progress-v2",
+      JSON.stringify({ phases: { 1: done, 2: done }, xp: 60, streak: 2, wrongWords: { cat: 3 } }),
+    );
+  });
+  await page.goto("http://localhost:4174/");
+  await page.getByRole("button", { name: "Área dos pais" }).click();
+  await expect(page.getByText("Lia já aprendeu")).toBeVisible();
+  await expect(page.getByText("6 palavras", { exact: true })).toBeVisible(); // 5 of phase 1 + 1 of phase 2
+  await expect(page.getByRole("heading", { name: "Para treinar mais" })).toBeVisible();
+  await expect(page.getByText("Gato", { exact: true })).toBeVisible();
+});
+
+for (const [w, h] of [[375, 667], [320, 568], [430, 932], [768, 1024]]) {
+  test(`R59 nenhuma tela passa da largura do aparelho (${w}×${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    // Buttons and texts that stick out of the sides of the screen, once the slide between screens is over.
+    const outside = () =>
+      page.evaluate(() => [
+        ...(document.documentElement.scrollWidth > innerWidth ? ["a página rola para o lado"] : []),
+        ...[...document.querySelectorAll("button, h1, h2, h3, p")]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
+          })
+          .map((el) => el.textContent || el.getAttribute("aria-label")),
+      ]);
+    const fits = () => expect.poll(outside).toEqual([]);
+    await seed(page, { completed: [...range(1, 9), 201] });
+    await fits();
+    await page.getByRole("button", { name: /Nível 1/ }).first().click();
+    await expect(page.getByTestId("phase-map")).toBeVisible();
+    await fits();
+    await page.getByRole("button", { name: /Animal 10\b/ }).click();
+    await expect(page.getByText("Começar a brotar")).toBeVisible();
+    await fits();
+    await page.getByText("Começar a brotar").click();
+    await expect(page.getByRole("button", { name: /Próxima|Fazer o quiz/ })).toBeVisible();
+    await fits();
+    await finishLearning(page);
+    await fits();
+    await playQuiz(page);
+    await expect(page.getByText("Continuar a jornada")).toBeVisible();
+    await page.waitForTimeout(400);
+    await fits();
+    await page.getByText("Continuar a jornada").click();
+    await expect(page.getByTestId("tree-complete")).toBeVisible();
+    await page.waitForTimeout(400);
+    await fits();
+  });
+}

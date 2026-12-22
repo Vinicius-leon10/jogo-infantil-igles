@@ -1,12 +1,16 @@
-import { ArrowLeft, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Word } from "@/data/content";
 import { useTTS } from "@/hooks/useTTS";
 import { Sprout } from "./Sprout";
+import { worldOf } from "@/data/worlds";
 import { Emoji } from "./Emoji";
+import { Scene } from "./Scene";
+import { BackButton, MainButton, SecondButton, accentVars } from "./ui";
 import { playCorrect } from "@/lib/sound";
 
 type Props = {
+  /** Level being played: gives the screen its world. */
+  level: number;
   words: Word[]; // 4–6 words ideal
   onDone: () => void;
   onBack: () => void;
@@ -22,7 +26,7 @@ function shuffle<T>(a: T[]): T[] {
   return [...a].sort(() => Math.random() - 0.5);
 }
 
-export function MemoryGame({ words, onDone, onBack }: Props) {
+export function MemoryGame({ level, words, onDone, onBack }: Props) {
   const { speak, speakLater } = useTTS();
   const pairs = useMemo(() => words.slice(0, 6), [words]);
 
@@ -70,58 +74,48 @@ export function MemoryGame({ words, onDone, onBack }: Props) {
     if (flipped.includes(k)) return;
     const card = cards.find((c) => c.key === k)!;
     if (matched.has(card.word.id)) return;
-    if (card.face === "emoji" || true) {
-      // speak when revealing label or emoji
-      speak(card.word.en);
-    }
+    speak(card.word.en);
     setFlipped((f) => [...f, k]);
   };
 
+  const world = worldOf(level);
   return (
-    <div className="min-h-screen bg-aurora flex flex-col">
-      <header className="px-5 py-4 flex items-center gap-3">
-        <button
-          onClick={onBack}
-          className="size-10 rounded-full bg-card flex items-center justify-center btn-3d btn-3d-soft"
-          aria-label="Voltar"
-        >
-          <ArrowLeft className="size-5" />
-        </button>
+    <div className="relative min-h-screen flex flex-col" style={accentVars(world)}>
+      <Scene world={world} height="40%" />
+      <header className="relative mx-auto w-full max-w-md px-4 py-3 flex items-center gap-3">
+        <BackButton onClick={onBack} />
         <div className="flex-1 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] font-bold text-muted-foreground">
-            Jogo da Memória
-          </p>
-          <p className="text-sm font-bold">
-            {matched.size}/{pairs.length} pares · {moves} jogadas
-          </p>
+          <div className="inline-block rounded-2xl bg-card px-5 py-1.5" style={{ boxShadow: "0 4px 0 #1f2a441f" }}>
+            <h1 className="text-lg font-bold leading-tight">Jogo da Memória</h1>
+            <p className="text-[13px] font-bold text-muted-foreground tabular-nums">
+              {matched.size}/{pairs.length} pares · {moves} jogadas
+            </p>
+          </div>
         </div>
-        <div className="size-10" />
+        <div className="size-11" />
       </header>
 
-      <div className="flex-1 flex flex-col items-center justify-center px-4">
-        <div className="grid grid-cols-3 gap-3 w-full max-w-md">
+      <div className="relative flex-1 flex flex-col items-center justify-center px-4">
+        <div className="grid grid-cols-3 gap-3 w-full max-w-md" style={{ perspective: 900 }}>
           {cards.map((c) => {
-            const isFlipped = flipped.includes(c.key) || matched.has(c.word.id);
+            const isMatched = matched.has(c.word.id);
+            const isFlipped = flipped.includes(c.key) || isMatched;
             return (
               <button
                 key={c.key}
                 data-word={c.word.id}
                 onClick={() => handleFlip(c.key)}
-                className={`aspect-square rounded-3xl flex items-center justify-center text-center font-bold btn-3d ${
-                  isFlipped ? (matched.has(c.word.id) ? "" : "btn-3d-soft") : "btn-3d-blue text-white"
-                }`}
+                className="aspect-square rounded-[1.6rem] border-4 border-white flex items-center justify-center text-center font-bold btn-3d"
                 style={{
-                  background: isFlipped
-                    ? matched.has(c.word.id)
-                      ? "color-mix(in oklab, var(--sprout) 35%, var(--card))"
-                      : "var(--card)"
-                    : "var(--indigo)",
-                }}
+                  background: isMatched ? "#dcf7c4" : isFlipped ? "#fff" : `linear-gradient(180deg, ${world.accentLight}, ${world.accent})`,
+                  borderColor: isMatched ? "var(--sprout)" : "#fff",
+                  "--edge": isMatched ? "var(--edge-green)" : isFlipped ? "var(--edge-soft)" : world.accentEdge,
+                } as React.CSSProperties}
               >
                 {isFlipped ? (
-                  <span className="text-5xl"><Emoji char={c.word.emoji} label={c.word.en} /></span>
+                  <span key="face" className="flip-in" style={{ fontSize: "min(66px, 9svh)", lineHeight: 1 }}><Emoji char={c.word.emoji} label={c.word.en} /></span>
                 ) : (
-                  <Volume2 className="size-7 opacity-70" />
+                  <CardBack />
                 )}
               </button>
             );
@@ -129,31 +123,28 @@ export function MemoryGame({ words, onDone, onBack }: Props) {
         </div>
       </div>
 
-      <div className="px-6 pb-10 pt-4">
+      <div className="relative px-5 pb-9 pt-4">
         {allMatched ? (
-          <div className="flex flex-col items-center gap-3 animate-pop">
-            <Sprout size={100} mood="love" />
-            <p className="text-xl font-bold">Mandou bem!</p>
-            <button
-              onClick={onDone}
-              className="w-full max-w-md rounded-2xl py-4 font-bold text-lg transition-transform btn-3d"
-              style={{
-                background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))",
-                color: "var(--primary-foreground)",
-              }}
-            >
-              Continuar
-            </button>
+          <div className="flex flex-col items-center gap-2 animate-pop">
+            <Sprout size={104} mood="love" className="animate-hop" />
+            <p className="sticker text-3xl mb-2" style={{ color: "var(--sprout-ink)" }}>Mandou bem!</p>
+            <MainButton onClick={onDone}>Continuar</MainButton>
           </div>
         ) : (
-          <button
-            onClick={onDone}
-            className="w-full max-w-md mx-auto block rounded-2xl bg-card py-3 font-semibold text-sm text-muted-foreground btn-3d btn-3d-soft"
-          >
-            Pular mini-jogo
-          </button>
+          <SecondButton onClick={onDone}>Pular mini-jogo</SecondButton>
         )}
       </div>
     </div>
+  );
+}
+
+/** Back of the cards: the sprout's two leaves. */
+function CardBack() {
+  return (
+    <svg viewBox="0 0 60 60" className="w-3/5" aria-hidden="true">
+      <path d="M30 50 V30" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+      <path d="M30 34 C14 36 6 24 8 13 C22 11 31 20 30 34Z" fill="#fff" />
+      <path d="M30 34 C29 18 40 8 53 11 C54 25 44 35 30 34Z" fill="#fff" opacity="0.85" />
+    </svg>
   );
 }

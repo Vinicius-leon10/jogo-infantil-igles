@@ -18,12 +18,11 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     return (
       <div className="min-h-screen bg-aurora flex flex-col items-center justify-center px-8 text-center">
         <Sprout size={120} mood="happy" className="animate-float mb-6" />
-        <h1 className="text-2xl font-bold mb-2">Ops! Algo deu errado</h1>
-        <p className="text-sm text-muted-foreground mb-8 max-w-xs">Vamos tentar de novo? Seu progresso continua guardado.</p>
+        <h1 className="text-3xl font-bold mb-2">Ops! Algo deu errado</h1>
+        <p className="text-base text-muted-foreground mb-8 max-w-xs">Vamos tentar de novo? Seu progresso continua guardado.</p>
         <button
           onClick={() => location.reload()}
-          className="w-full max-w-xs rounded-2xl py-4 font-bold text-lg btn-3d"
-          style={{ background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))", color: "var(--primary-foreground)" }}
+          className="w-full max-w-xs py-4 text-xl btn-3d btn-main"
         >
           Tentar de novo
         </button>

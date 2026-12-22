@@ -41,6 +41,8 @@ export type Level = {
   /** The tree that grows one stage per phase on this level's map. */
   tree: "apple" | "cherry" | "orange" | "ipe";
   treeName: string;
+  /** "a Macieira", "o Ipê-amarelo". */
+  treeArticle: "a" | "o";
 };
 
 export const categories: Category[] = [
@@ -291,6 +293,7 @@ export const levels: Level[] = [
     phaseIds: level1Ids,
     tree: "apple",
     treeName: "Macieira",
+    treeArticle: "a",
   },
   {
     id: 2,
@@ -301,6 +304,7 @@ export const levels: Level[] = [
     phaseIds: level2Ids,
     tree: "cherry",
     treeName: "Cerejeira",
+    treeArticle: "a",
   },
   {
     id: 3,
@@ -311,6 +315,7 @@ export const levels: Level[] = [
     phaseIds: level3Ids,
     tree: "orange",
     treeName: "Laranjeira",
+    treeArticle: "a",
   },
   {
     id: 4,
@@ -321,6 +326,7 @@ export const levels: Level[] = [
     phaseIds: level4Ids,
     tree: "ipe",
     treeName: "Ipê-amarelo",
+    treeArticle: "o",
   },
 ];
 

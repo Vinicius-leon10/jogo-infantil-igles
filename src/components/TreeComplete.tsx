@@ -1,11 +1,15 @@
 import { useEffect } from "react";
 import confetti from "canvas-confetti";
 import { motion } from "framer-motion";
-import type { Level } from "@/data/content";
 import { useTTS } from "@/hooks/useTTS";
 import { playComplete } from "@/lib/sound";
 import { Plant } from "./Plant";
+import { getLearnWords, phases, type Level } from "@/data/content";
+import { worldOf } from "@/data/worlds";
+import { WordFigure } from "./Emoji";
+import { Ground, Scene } from "./Scene";
 import { Sprout } from "./Sprout";
+import { GroundShadow, MainButton, SecondButton, accentVars } from "./ui";
 
 type Props = {
   level: Level;
@@ -32,36 +36,57 @@ export function TreeComplete({ level, nextLevel, onNextLevel, onMap }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const world = worldOf(level);
+  // Everyone the child met in this level comes to the party.
+  const friends = phases.filter((p) => p.level === level.id).flatMap(getLearnWords);
+
   return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center px-6 text-center gap-4"
-      style={{ background: "radial-gradient(circle at 50% 30%, #fff6c9 0%, #dff4ff 55%, #9fdcff 100%)" }}
-      data-testid="tree-complete"
-    >
-      <motion.div initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 140, damping: 12 }}>
-        <Plant stage={level.phaseIds.length} stages={level.phaseIds.length} kind={level.tree} size={260} />
-      </motion.div>
-      <Sprout size={72} mood="love" className="animate-float -mt-6" />
-      <div>
-        <p className="text-xs uppercase tracking-[0.2em] font-bold text-muted-foreground">{level.title} concluído</p>
-        <h1 className="text-3xl font-bold mt-1" style={{ color: "var(--sprout-ink)" }}>
-          Você completou a {level.treeName}! 🎉
+    <div className="relative min-h-screen flex flex-col items-center overflow-hidden px-5 pt-7 pb-8 text-center" style={accentVars(world)} data-testid="tree-complete">
+      <Scene world={world} hills={false} />
+
+      <div className="relative z-10">
+        <p className="mx-auto w-fit rounded-full bg-card px-4 py-1 text-[14px] font-extrabold" style={{ color: world.accentInk, boxShadow: "0 4px 0 #1f2a441f" }}>
+          {level.title} concluído
+        </p>
+        <h1 className="sticker mt-3 text-[40px] leading-[1.05] text-balance" style={{ color: world.accentInk }}>
+          Você completou {level.treeArticle} {level.treeName}! 🎉
         </h1>
-        <p className="text-sm text-muted-foreground mt-2">Do broto pequenininho até a árvore, fase por fase.</p>
       </div>
-      <div className="w-full max-w-sm space-y-3 mt-2" style={{ marginBottom: "var(--safe-bottom)" }}>
-        {nextLevel && (
-          <button
-            onClick={onNextLevel}
-            className="w-full rounded-2xl py-4 font-extrabold text-lg transition-transform btn-3d"
-            style={{ background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))", color: "var(--primary-foreground)" }}
-          >
-            Ir para o {nextLevel.title} →
-          </button>
-        )}
-        <button onClick={onMap} className="w-full rounded-2xl py-3 font-bold bg-card btn-3d btn-3d-soft">
-          Ver minha {level.treeName}
-        </button>
+
+      <div className="relative flex-1 w-full max-w-md min-h-[384px] mt-2">
+        <div className="sunburst absolute left-1/2 top-[-60px] size-[480px] -ml-[240px]" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-[86px]"><Ground world={world} /></div>
+        <motion.div
+          className="absolute left-1/2 bottom-[112px] -ml-[150px]"
+          initial={{ scale: 0.3, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 140, damping: 12 }}
+          style={{ transformOrigin: "50% 92%" }}
+        >
+          <Plant stage={level.phaseIds.length} stages={level.phaseIds.length} kind={level.tree} size={300} face />
+        </motion.div>
+        <div className="absolute left-0 bottom-[106px]" aria-hidden="true">
+          <GroundShadow width={76} />
+          <Sprout size={104} mood="love" className="relative animate-hop" />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-center gap-y-0" aria-hidden="true">
+          {friends.map((w, i) => (
+            <motion.div
+              key={w.id}
+              className="relative"
+              initial={{ y: 40, scale: 0 }}
+              animate={{ y: 0, scale: 1 }}
+              transition={{ delay: 0.5 + i * 0.07, type: "spring", stiffness: 240, damping: 13 }}
+            >
+              <WordFigure id={w.id} size={friends.length > 12 ? 48 : 54} className="bob" style={{ animationDelay: `${-i * 0.6}s` }} />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative w-full max-w-md space-y-3.5 mt-5">
+        {nextLevel && <MainButton onClick={onNextLevel}>Ir para o {nextLevel.title} →</MainButton>}
+        <SecondButton onClick={onMap}>Ver {level.treeArticle === "a" ? "minha" : "meu"} {level.treeName}</SecondButton>
       </div>
     </div>
   );

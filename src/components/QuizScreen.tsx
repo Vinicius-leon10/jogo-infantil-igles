@@ -1,13 +1,18 @@
-import { ArrowLeft, Check, Volume2, X } from "lucide-react";
+import { Check, Volume2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Word } from "@/data/content";
 import { useTTS } from "@/hooks/useTTS";
 import { Sprout } from "./Sprout";
+import { worldOf } from "@/data/worlds";
 import { Emoji } from "./Emoji";
+import { Scene } from "./Scene";
+import { Bubble, MainButton, StepBar, accentVars } from "./ui";
 import { playCorrect, playWrong } from "@/lib/sound";
 import { scoreFor } from "@/lib/scoring";
 
 type Props = {
+  /** Level being played: gives the screen its world. */
+  level: number;
   pool: Word[];
   questions: Word[];
   onFinish: (score: number, wrongIds: string[], correctIds: string[]) => void;
@@ -25,7 +30,11 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
-export function QuizScreen({ pool, questions, onFinish, onBack, canRead = true }: Props) {
+// Soft colour of each option, so a child who can't read can also say "the pink one".
+const TINTS = ["#ffe6ef", "#fff3cc", "#e1f2ff", "#ebe5ff"];
+const CHEERS = ["Isso mesmo!", "Muito bem!", "Arrasou!", "Que legal!"];
+
+export function QuizScreen({ level, pool, questions, onFinish, onBack, canRead = true }: Props) {
   const { speak, speakLater, stop } = useTTS();
   // Delayed "say the word" after a right answer; must never leak into the next question.
   const sayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -116,102 +125,67 @@ export function QuizScreen({ pool, questions, onFinish, onBack, canRead = true }
 
   if (!q) return null;
 
-  // Voice the prompt: audio mode plays the word; emoji/translate plays the visible word too.
-  const replay = () => {
-    if (q.mode === "translate") {
-      // speak the PT prompt isn't ideal in english voice — speak nothing extra
-      return;
-    }
-    speak(q.word.en);
-  };
+  const world = worldOf(level);
+  const right = picked === q.word.id;
 
   return (
     <div
-      className={`min-h-screen bg-aurora flex flex-col ${shake ? "animate-shake" : ""}`}
+      className={`relative min-h-screen flex flex-col ${shake ? "animate-shake" : ""}`}
+      style={accentVars(world)}
       data-testid="quiz"
       data-answer={q.word.id}
       data-mode={q.mode}
     >
-      <header className="px-5 py-4 flex items-center gap-3">
-        <button
-          onClick={onBack}
-          className="size-10 rounded-full bg-card flex items-center justify-center btn-3d btn-3d-soft"
-          aria-label="Voltar"
-        >
-          <ArrowLeft className="size-5" />
-        </button>
-        <div className="flex-1 h-2.5 rounded-full bg-muted overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${progress}%`,
-              background: "linear-gradient(90deg, var(--sprout), var(--sprout-glow))",
-            }}
-          />
-        </div>
-        <span className="text-xs font-bold text-muted-foreground tabular-nums">
-          {idx + 1}/{qs.length}
-        </span>
-      </header>
+      <Scene world={world} height="34%" />
+      <StepBar onBack={onBack} value={progress} step={idx + 1} total={qs.length} />
 
-      <div className="flex-1 flex flex-col items-center justify-center px-6">
-        {/* Mascot reaction */}
-        <div className="mb-3">
+      <div className="relative flex-1 flex flex-col items-center justify-center w-full max-w-md mx-auto px-5">
+        {/* The sprout asks the question */}
+        <div className="flex items-center gap-3 self-start">
           <Sprout
             size={84}
             mood={mood}
-            className={
-              picked
-                ? mood === "excited"
-                  ? "animate-pop"
-                  : "animate-shake"
-                : "animate-float"
-            }
+            className={`shrink-0 ${picked ? (mood === "excited" ? "animate-hop" : "animate-shake") : "animate-float"}`}
           />
+          <Bubble>
+            <p className="text-xl font-bold leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+              {q.mode === "audio" ? "Ouça e escolha" : q.mode === "emoji" ? "Qual a palavra?" : "Qual o significado?"}
+            </p>
+          </Bubble>
         </div>
 
-        <span className="text-xs uppercase tracking-[0.2em] font-bold text-muted-foreground mb-4">
-          {q.mode === "audio" ? "Ouça e escolha" : q.mode === "emoji" ? "Qual a palavra?" : "Qual o significado?"}
-        </span>
+        <div className="my-4 short:my-2.5 flex items-center justify-center" style={{ minHeight: "min(132px, 15svh)" }}>
+          {q.mode === "audio" && (
+            <button
+              onClick={() => speak(q.word.en)}
+              className="size-[7.2rem] short:size-[5.4rem] rounded-full flex items-center justify-center text-white border-[5px] border-white btn-3d btn-3d-blue"
+              style={{ background: "linear-gradient(180deg, #7cc8ff, #3ba4f5)" }}
+              aria-label="Ouvir novamente"
+            >
+              <Volume2 className="size-14 short:size-11" strokeWidth={2.5} />
+            </button>
+          )}
 
-        {q.mode === "audio" && (
-          <button
-            onClick={() => speak(q.word.en)}
-            className="size-28 rounded-full flex items-center justify-center mb-6 text-white btn-3d btn-3d-blue"
-            style={{ background: "var(--indigo)" }}
-            aria-label="Ouvir novamente"
-          >
-            <Volume2 className="size-12" />
-          </button>
-        )}
+          {q.mode === "emoji" && (
+            <div className="toy-card px-5 py-3 animate-pop" style={{ fontSize: "min(104px, 14svh)", lineHeight: 1 }}>
+              <Emoji char={q.word.emoji} />
+            </div>
+          )}
 
-        {q.mode === "emoji" && (
-          <div className="size-36 rounded-[2rem] bg-card flex items-center justify-center text-7xl mb-6 glow-sprout animate-pop">
-            <Emoji char={q.word.emoji} />
-          </div>
-        )}
+          {q.mode === "translate" && (
+            <div className="toy-card px-8 py-4 short:py-2 text-center animate-pop">
+              <p className="text-[14px] font-bold text-muted-foreground">Em português:</p>
+              <h2 className="text-[42px] short:text-[32px] leading-tight font-bold" style={{ color: world.accentInk }}>{q.word.pt}</h2>
+            </div>
+          )}
+        </div>
 
-        {q.mode === "translate" && (
-          <div className="mb-6 text-center animate-pop">
-            <p className="text-xs text-muted-foreground mb-1">Em português:</p>
-            <h2 className="text-4xl font-bold" style={{ color: "var(--sprout-ink)" }}>{q.word.pt}</h2>
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-3 w-full max-w-md">
-          {q.options.map((opt) => {
+        <div className="grid grid-cols-2 gap-3.5 w-full">
+          {q.options.map((opt, i) => {
             const isPicked = picked === opt.id;
             const isCorrect = opt.id === q.word.id;
             const showResult = picked !== null;
-            let bg = "bg-card hover:bg-muted";
-            let ring = "";
-            if (showResult && isCorrect) {
-              bg = "";
-              ring = "ring-2";
-            } else if (showResult && isPicked && !isCorrect) {
-              bg = "";
-              ring = "ring-2";
-            }
+            const mark = showResult && isCorrect ? "right" : showResult && isPicked ? "wrong" : null;
 
             return (
               <button
@@ -219,39 +193,35 @@ export function QuizScreen({ pool, questions, onFinish, onBack, canRead = true }
                 data-word={opt.id}
                 onClick={() => handlePick(opt.id)}
                 disabled={!!picked}
-                className={`relative rounded-3xl p-4 text-center transition-all btn-3d btn-3d-soft ${bg} ${ring}`}
-                style={
-                  showResult && isCorrect
-                    ? { background: "color-mix(in oklab, var(--sprout) 25%, var(--card))", boxShadow: "0 0 0 2px var(--sprout)" }
-                    : showResult && isPicked
-                      ? { background: "color-mix(in oklab, var(--destructive) 25%, var(--card))", boxShadow: "0 0 0 2px var(--destructive)" }
-                      : undefined
-                }
+                className={`relative rounded-[1.7rem] border-4 px-2 py-2.5 text-center transition-all btn-3d btn-3d-soft ${mark === "right" ? "animate-pop" : ""}`}
+                style={{
+                  background: mark === "right" ? "#dcf7c4" : mark === "wrong" ? "#ffd9d9" : showResult ? "#eef3f8" : TINTS[i % TINTS.length],
+                  borderColor: mark === "right" ? "var(--sprout)" : mark === "wrong" ? "var(--destructive)" : "#fff",
+                  color: showResult && !mark ? "#8a99ae" : undefined,
+                  ...(mark === "right" && { "--edge": "var(--edge-green)" }),
+                  ...(mark === "wrong" && { "--edge": "var(--edge-coral)" }),
+                } as React.CSSProperties}
               >
-                {q.mode === "translate" ? (
-                  <>
-                    <div className="text-4xl mb-1"><Emoji char={opt.emoji} /></div>
-                    <div className="text-lg font-bold">{opt.en}</div>
-                  </>
-                ) : q.mode === "emoji" ? (
-                  <div className="text-xl font-bold py-3">{opt.en}</div>
+                {q.mode === "emoji" ? (
+                  <div className="text-2xl font-bold py-4" style={{ fontFamily: "var(--font-display)" }}>{opt.en}</div>
                 ) : canRead ? (
                   <>
-                    <div className="text-4xl mb-1"><Emoji char={opt.emoji} /></div>
-                    <div className="text-sm font-bold">{opt.en}</div>
+                    <div style={{ fontSize: "min(62px, 7.6svh)", lineHeight: 1.1, opacity: showResult && !mark ? 0.4 : 1 }}><Emoji char={opt.emoji} /></div>
+                    <div className="text-xl font-bold leading-tight" style={{ fontFamily: "var(--font-display)" }}>{opt.en}</div>
                   </>
                 ) : (
-                  <div className="text-6xl py-3"><Emoji char={opt.emoji} /></div>
+                  <div className="py-1" style={{ fontSize: "min(84px, 11svh)", lineHeight: 1.1, opacity: showResult && !mark ? 0.4 : 1 }}><Emoji char={opt.emoji} /></div>
                 )}
-                {showResult && isCorrect && (
-                  <span className="absolute top-2 right-2 size-6 rounded-full flex items-center justify-center"
-                    style={{ background: "var(--sprout)" }}>
-                    <Check className="size-4" style={{ color: "var(--primary-foreground)" }} />
-                  </span>
-                )}
-                {showResult && isPicked && !isCorrect && (
-                  <span className="absolute top-2 right-2 size-6 rounded-full bg-destructive flex items-center justify-center">
-                    <X className="size-4" />
+                {mark && (
+                  <span
+                    className="absolute -top-3 -right-2 size-9 rounded-full flex items-center justify-center border-[3px] border-white"
+                    style={{ background: mark === "right" ? "var(--sprout)" : "var(--destructive)" }}
+                  >
+                    {mark === "right" ? (
+                      <Check className="size-5" strokeWidth={4} style={{ color: "var(--primary-foreground)" }} />
+                    ) : (
+                      <X className="size-5 text-white" strokeWidth={4} />
+                    )}
                   </span>
                 )}
               </button>
@@ -260,19 +230,16 @@ export function QuizScreen({ pool, questions, onFinish, onBack, canRead = true }
         </div>
       </div>
 
-      <div className="px-6 pb-10 pt-4 min-h-[100px]">
+      <div className="relative w-full max-w-md mx-auto px-5 pb-8 pt-3 min-h-[148px] short:pb-5 short:pt-2 short:min-h-[128px]">
+        {picked && (
+          <p className="sticker text-center text-[28px] short:text-[23px] leading-tight mb-2 short:mb-1 animate-pop" style={{ color: right ? "var(--sprout-ink)" : "#d63a4a" }}>
+            {right ? CHEERS[idx % CHEERS.length] : `Quase! É ${q.word.en}`}
+          </p>
+        )}
         {picked && ready && (
-          <button
-            onClick={handleNext}
-            className="w-full max-w-md mx-auto rounded-2xl py-4 font-bold text-lg transition-transform btn-3d animate-pop"
-            style={{
-              background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))",
-              color: "var(--primary-foreground)",
-              display: "block",
-            }}
-          >
+          <MainButton onClick={handleNext} className="animate-pop">
             {isLast ? "Ver resultado" : "Continuar"}
-          </button>
+          </MainButton>
         )}
       </div>
     </div>

@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, History, UserCog, ShieldCheck, Star, Volume2 } from "lucide-react";
-import { categories, phases, phaseNumber } from "@/data/content";
+import { categories, getWord, levels, phases, phaseNumber, type Word } from "@/data/content";
+import { learnedWords, worldOf } from "@/data/worlds";
 import { useProgress } from "@/hooks/useProgress";
 import type { ChildProfile, ChildProfileInput } from "@/hooks/useChildProfile";
 import { Emoji } from "./Emoji";
+import { Plant } from "./Plant";
+import { ProfileFields, type ProfileDraft } from "./ProfileFields";
+import { usePageColors } from "./Scene";
+import { Sprout } from "./Sprout";
+import { MainButton, RoundButton } from "./ui";
 import { stopAllSpeech, ttsStatus, useTTS } from "@/hooks/useTTS";
 import {
   playVoiceClip,
@@ -14,6 +20,9 @@ import {
   voiceTakeNote,
   voiceTakes,
 } from "@/lib/sound";
+
+/** Calm page for the grown-ups. */
+const PAPER = "#eef7ff";
 
 type Tab = "history" | "edit" | "speech";
 
@@ -29,6 +38,7 @@ export function ParentArea({ profile, onSave, onClose }: Props) {
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState(false);
   const [tab, setTab] = useState<Tab>("history");
+  usePageColors(PAPER, PAPER);
 
   // Simple parental gate: solve a small math problem
   const challenge = useMemo(() => {
@@ -48,28 +58,24 @@ export function ParentArea({ profile, onSave, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-background overflow-y-auto"
-      style={{ top: "var(--safe-top)", paddingBottom: "var(--safe-bottom)" }}
+      className="fixed inset-0 z-50 overflow-y-auto"
+      style={{ top: "var(--safe-top)", paddingBottom: "var(--safe-bottom)", background: PAPER }}
     >
-      <header className="sticky top-0 z-10 backdrop-blur-xl bg-background/80 border-b border-border" style={{ top: 0 }}>
-        <div className="mx-auto max-w-md px-5 py-4 flex items-center gap-3">
-          <ShieldCheck className="size-5" style={{ color: "var(--sprout)" }} />
-          <h1 className="flex-1 text-lg font-bold" style={{ fontFamily: "Fredoka, sans-serif" }}>
-            Área dos Pais
-          </h1>
-          <button
-            onClick={onClose}
-            className="size-10 rounded-full bg-card flex items-center justify-center btn-3d btn-3d-soft"
-            aria-label="Fechar"
-          >
-            <X className="size-5" />
-          </button>
+      <header className="sticky top-0 z-10" style={{ top: 0, background: `linear-gradient(180deg, ${PAPER} 80%, transparent)` }}>
+        <div className="mx-auto max-w-md px-4 py-3 flex items-center gap-3">
+          <span className="size-11 shrink-0 rounded-2xl flex items-center justify-center" style={{ background: "#dcf7c4" }}>
+            <ShieldCheck className="size-6" strokeWidth={2.6} style={{ color: "var(--sprout-ink)" }} />
+          </span>
+          <h1 className="flex-1 text-[22px] font-bold">Área dos Pais</h1>
+          <RoundButton onClick={onClose} aria-label="Fechar">
+            <X className="size-6" strokeWidth={3} />
+          </RoundButton>
         </div>
       </header>
 
-      <div className="mx-auto max-w-md px-5 py-6">
+      <div className="mx-auto max-w-md px-4 pt-2 pb-10">
         {!unlocked ? (
-          <div className="rounded-3xl bg-card p-6">
+          <div className="toy-card p-6">
             <h2 className="text-xl font-bold mb-2">Confirma que você é adulto</h2>
             <p className="text-sm text-muted-foreground mb-5">
               Quanto é <strong>{challenge.a} + {challenge.b}</strong>?
@@ -84,26 +90,19 @@ export function ParentArea({ profile, onSave, onClose }: Props) {
               }}
               onKeyDown={(e) => e.key === "Enter" && tryUnlock()}
               placeholder="Resposta"
-              className="w-full rounded-2xl bg-background px-4 py-4 text-lg font-bold outline-none focus:ring-2 mb-3"
+              aria-label="Resposta"
+              className="w-full rounded-2xl px-4 py-3.5 text-lg font-bold outline-none border-[3px] border-transparent focus:border-[color:var(--sprout)] mb-4"
+              style={{ background: "#f1f6fc" }}
               autoFocus
             />
             {pinError && (
               <p className="text-sm text-destructive font-semibold mb-3">Resposta errada, tente de novo.</p>
             )}
-            <button
-              onClick={tryUnlock}
-              className="w-full rounded-2xl py-3 font-bold active:scale-95"
-              style={{
-                background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))",
-                color: "var(--primary-foreground)",
-              }}
-            >
-              Entrar
-            </button>
+            <MainButton onClick={tryUnlock}>Entrar</MainButton>
           </div>
         ) : (
           <>
-            <div className="flex gap-2 mb-5">
+            <div className="flex gap-1.5 mb-5 rounded-3xl bg-card p-1.5" style={{ boxShadow: "0 5px 0 #1f2a4414" }}>
               <TabButton active={tab === "history"} onClick={() => setTab("history")} icon={<History className="size-4" />}>
                 Histórico
               </TabButton>
@@ -115,7 +114,7 @@ export function ParentArea({ profile, onSave, onClose }: Props) {
               </TabButton>
             </div>
 
-            {tab === "history" && <HistoryPanel />}
+            {tab === "history" && <HistoryPanel name={profile.name} />}
             {tab === "edit" && <EditPanel profile={profile} onSave={onSave} />}
             {tab === "speech" && (
               <>
@@ -145,15 +144,9 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className="flex-1 rounded-2xl py-3 font-bold text-sm flex items-center justify-center gap-2 transition-all"
-      style={
-        active
-          ? {
-              background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))",
-              color: "var(--primary-foreground)",
-            }
-          : { background: "var(--card)" }
-      }
+      aria-pressed={active}
+      className="flex-1 rounded-[1.2rem] py-2.5 font-bold text-[15px] flex items-center justify-center gap-1.5 transition-colors"
+      style={active ? { background: "var(--sprout)", color: "var(--primary-foreground)" } : { color: "var(--muted-foreground)" }}
     >
       {icon}
       {children}
@@ -170,34 +163,99 @@ function formatDuration(ms?: number): string {
   return `${min}m ${sec.toString().padStart(2, "0")}s`;
 }
 
-function HistoryPanel() {
+function HistoryPanel({ name }: { name: string }) {
   const { progress } = useProgress();
+  const passed = (id: number) => !!progress.phases[id]?.completed;
   const completed = phases.filter((p) => progress.phases[p.id]);
   const totalStars = completed.reduce((sum, p) => sum + (progress.phases[p.id]?.stars ?? 0), 0);
-  const totalPhases = phases.length;
-  const totalTimeMs = completed.reduce(
-    (sum, p) => sum + (progress.phases[p.id]?.totalDurationMs ?? 0),
-    0,
-  );
+  const totalTimeMs = completed.reduce((sum, p) => sum + (progress.phases[p.id]?.totalDurationMs ?? 0), 0);
+  const known = learnedWords(passed);
+  const toPractice = Object.entries(progress.wrongWords)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => getWord(id))
+    .filter((w): w is Word => !!w)
+    .slice(0, 6);
 
   return (
     <div className="space-y-4">
+      {/* What a parent wants to know first: what the child has learned. */}
+      <section className="toy-card overflow-hidden">
+        <div className="flex items-center gap-3 px-4 pt-4 pb-3" style={{ background: "linear-gradient(180deg, #c5ecff, #e9f8ff)" }}>
+          <Sprout size={92} mood={known.length ? "love" : "happy"} className="shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[15px] font-bold break-words">{name} já aprendeu</p>
+            <p className="text-[34px] font-bold leading-none" style={{ fontFamily: "var(--font-display)", color: "var(--sprout-ink)" }}>
+              {known.length} {known.length === 1 ? "palavra" : "palavras"}
+            </p>
+            <p className="text-[15px] font-bold">em inglês</p>
+          </div>
+        </div>
+        {known.length > 0 ? (
+          <ul className="grid grid-cols-5 gap-x-1 gap-y-2 p-4">
+            {known.map((w) => (
+              <li key={w.id} className="text-center">
+                <span className="text-[34px] leading-none"><Emoji char={w.emoji} /></span>
+                <span className="block text-[12px] font-bold truncate">{w.en}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="p-4 text-[15px] text-muted-foreground">As palavras aparecem aqui assim que a primeira fase for concluída.</p>
+        )}
+      </section>
+
       <div className="grid grid-cols-3 gap-3">
-        <Stat label="Fases" value={`${completed.length}/${totalPhases}`} />
-        <Stat label="Estrelas" value={`${totalStars}`} />
-        <Stat label="Tempo" value={formatDuration(totalTimeMs)} />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Stat label="XP" value={`${progress.xp}`} />
-        <Stat label="Sequência" value={`${progress.streak} dias`} />
+        <Stat label={progress.streak === 1 ? "dia seguido" : "dias seguidos"} value={`${progress.streak}`} tint="#ffe9dd" />
+        <Stat label="estrelas" value={`${totalStars}`} tint="#fff3cc" />
+        <Stat label="de prática" value={formatDuration(totalTimeMs)} tint="#e1f2ff" />
       </div>
 
-      <div className="rounded-3xl bg-card p-4">
-        <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-3">
-          Fases jogadas
-        </h3>
+      {toPractice.length > 0 && (
+        <section className="toy-card p-4">
+          <h3 className="text-lg font-bold">Para treinar mais</h3>
+          <p className="text-[14px] text-muted-foreground mb-3">As palavras em que {name} mais errou. Que tal falar juntos em casa?</p>
+          <ul className="grid grid-cols-3 gap-2">
+            {toPractice.map((w) => (
+              <li key={w.id} className="rounded-2xl p-2 text-center" style={{ background: "#fff0f2" }}>
+                <span className="text-4xl"><Emoji char={w.emoji} /></span>
+                <span className="block font-bold leading-tight">{w.en}</span>
+                <span className="block text-[12px] text-muted-foreground">{w.pt}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="toy-card p-4">
+        <h3 className="text-lg font-bold mb-2">Níveis</h3>
+        <ul className="space-y-3">
+          {levels.map((l) => {
+            const world = worldOf(l);
+            const done = l.phaseIds.filter(passed).length;
+            return (
+              <li key={l.id} className="flex items-center gap-3">
+                <span className="size-14 shrink-0 rounded-2xl flex items-end justify-center overflow-hidden" style={{ background: world.sky[1] }}>
+                  <Plant stage={Math.max(1, done)} stages={l.phaseIds.length} kind={l.tree} size={54} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-bold truncate">{l.id}. {l.subtitle}</span>
+                    <span className="text-[14px] font-bold text-muted-foreground tabular-nums">{done}/{l.phaseIds.length}</span>
+                  </div>
+                  <div className="mt-1 h-3 rounded-full overflow-hidden" style={{ background: "var(--muted)" }}>
+                    <div className="h-full rounded-full" style={{ width: `${(done / l.phaseIds.length) * 100}%`, background: world.accent }} />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <div className="toy-card p-4">
+        <h3 className="text-lg font-bold mb-1">Fases jogadas</h3>
         {completed.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Ainda nenhuma fase concluída.</p>
+          <p className="text-[15px] text-muted-foreground">Nenhuma fase concluída ainda.</p>
         ) : (
           <ul className="space-y-2">
             {completed.map((p) => {
@@ -207,8 +265,8 @@ function HistoryPanel() {
                   <div className="text-2xl"><Emoji char={p.emoji} /></div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs text-muted-foreground">Nível {p.level} · Fase {phaseNumber(p.id)}</div>
-                    <div className="font-bold text-sm truncate">{p.title}</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                    <div className="font-bold truncate">{p.title}</div>
+                    <div className="text-[12px] text-muted-foreground mt-0.5">
                       Último: {formatDuration(r.lastDurationMs)}
                       {r.bestDurationMs ? ` · Melhor: ${formatDuration(r.bestDurationMs)}` : ""}
                       {r.attempts ? ` · ${r.attempts}x` : ""}
@@ -239,11 +297,11 @@ function HistoryPanel() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, tint }: { label: string; value: string; tint: string }) {
   return (
-    <div className="rounded-2xl bg-card p-3 text-center">
-      <div className="text-xl font-bold" style={{ color: "var(--sprout-ink)" }}>{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">{label}</div>
+    <div className="rounded-3xl px-2 py-3 text-center" style={{ background: tint }}>
+      <div className="text-[22px] font-bold leading-tight whitespace-nowrap" style={{ fontFamily: "var(--font-display)" }}>{value}</div>
+      <div className="text-[13px] font-bold text-muted-foreground leading-tight">{label}</div>
     </div>
   );
 }
@@ -255,24 +313,27 @@ function EditPanel({
   profile: ChildProfile;
   onSave: (input: ChildProfileInput) => Promise<unknown>;
 }) {
-  const [name, setName] = useState(profile.name);
-  const [age, setAge] = useState(profile.age);
-  const [sex, setSex] = useState<"boy" | "girl">(profile.sex);
-  const [canRead, setCanRead] = useState<boolean>(profile.can_read);
+  const [draft, setDraft] = useState<ProfileDraft>({
+    name: profile.name,
+    age: profile.age,
+    sex: profile.sex,
+    can_read: profile.can_read,
+  });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const trimmed = name.trim();
-  const valid = trimmed.length >= 1 && trimmed.length <= 30;
+  const name = draft.name.trim();
+  const valid = name.length >= 1 && name.length <= 30;
 
   const submit = async () => {
-    if (!valid) return;
+    const { age, sex, can_read } = draft;
+    if (!valid || sex === null || can_read === null) return;
     setSaving(true);
     setError(null);
     setSaved(false);
     try {
-      await onSave({ name: trimmed, age, sex, can_read: canRead });
+      await onSave({ name, age, sex, can_read });
       setSaved(true);
     } catch {
       setError("Não conseguimos salvar. Tente novamente.");
@@ -282,98 +343,22 @@ function EditPanel({
   };
 
   return (
-    <div className="space-y-5">
-      <Field label="Nome">
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={30}
-          className="w-full rounded-2xl bg-card px-4 py-3 font-bold outline-none focus:ring-2"
-        />
-      </Field>
-
-      <Field label={`Idade: ${age} anos`}>
-        <input
-          type="range"
-          min={1}
-          max={12}
-          value={age}
-          onChange={(e) => setAge(Number(e.target.value))}
-          className="w-full accent-[var(--sprout)]"
-        />
-      </Field>
-
-      <Field label="Quem é o brotinho?">
-        <div className="grid grid-cols-2 gap-3">
-          <PickerBtn active={sex === "boy"} onClick={() => setSex("boy")} emoji="👦" label="Menino" />
-          <PickerBtn active={sex === "girl"} onClick={() => setSex("girl")} emoji="👧" label="Menina" />
-        </div>
-      </Field>
-
-      <Field label="Já sabe ler?">
-        <div className="grid grid-cols-2 gap-3">
-          <PickerBtn active={canRead === true} onClick={() => setCanRead(true)} emoji="📖" label="Sim" />
-          <PickerBtn active={canRead === false} onClick={() => setCanRead(false)} emoji="🎧" label="Ainda não" />
-        </div>
-      </Field>
-
-      {error && <p className="text-sm text-destructive font-semibold">{error}</p>}
-      {saved && <p className="text-sm font-semibold" style={{ color: "var(--sprout-ink)" }}>Salvo! ✅</p>}
-
-      <button
-        onClick={submit}
-        disabled={!valid || saving}
-        className="w-full rounded-2xl py-3 font-bold active:scale-95 disabled:opacity-40"
-        style={{
-          background: "linear-gradient(135deg, var(--sprout), var(--sprout-glow))",
-          color: "var(--primary-foreground)",
+    <div className="toy-card p-5">
+      <ProfileFields
+        value={draft}
+        onChange={(next) => {
+          setDraft(next);
+          setSaved(false);
         }}
-      >
-        {saving ? "Salvando..." : "Salvar alterações"}
-      </button>
+      />
+      {error && <p className="mt-4 text-[15px] text-destructive font-semibold">{error}</p>}
+      {saved && <p className="mt-4 text-[15px] font-bold" style={{ color: "var(--sprout-ink)" }}>Salvo! ✅</p>}
+      <div className="mt-5">
+        <MainButton onClick={submit} disabled={!valid || saving} style={{ boxShadow: "0 0 0 1px #1f2a4414, 0 6px 0 var(--edge-green)" }}>
+          {saving ? "Salvando..." : "Salvar alterações"}
+        </MainButton>
+      </div>
     </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <label className="block text-xs uppercase tracking-wider font-bold text-muted-foreground mb-2">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-function PickerBtn({
-  active,
-  onClick,
-  emoji,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  emoji: string;
-  label: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="rounded-2xl p-3 text-center transition-all active:scale-95"
-      style={
-        active
-          ? {
-              background: "color-mix(in oklab, var(--sprout) 25%, var(--card))",
-              boxShadow: "0 0 0 2px var(--sprout)",
-            }
-          : { background: "var(--card)" }
-      }
-    >
-      <div className="text-2xl mb-0.5">{emoji}</div>
-      <div className="text-xs font-bold">{label}</div>
-    </button>
   );
 }
 
@@ -392,8 +377,8 @@ function VoicePicker() {
   const [copied, setCopied] = useState(false);
   if (!words.length)
     return (
-      <div className="mt-6 rounded-3xl bg-card p-4" data-testid="voice-picker">
-        <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-1">Escolher vozes</h3>
+      <div className="mt-6 toy-card p-4" data-testid="voice-picker">
+        <h3 className="font-bold text-lg mb-1">Escolher vozes</h3>
         <p className="text-xs text-muted-foreground">
           Nenhuma voz em avaliação agora. Quando quiser trocar o áudio de uma palavra, peça versões novas no Claude.
         </p>
@@ -416,8 +401,8 @@ function VoicePicker() {
   const label = (take: string | null) => (take ? take.toUpperCase() : "Atual");
 
   return (
-    <div className="mt-6 rounded-3xl bg-card p-4" data-testid="voice-picker">
-      <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-1">Escolher vozes</h3>
+    <div className="mt-6 toy-card p-4" data-testid="voice-picker">
+      <h3 className="font-bold text-lg mb-1">Escolher vozes</h3>
       <p className="text-xs text-muted-foreground mb-3">
         Toque para ouvir o áudio atual e as gravações novas. Marque a que ficou melhor: o app de teste passa a usar
         essa na hora. Depois me mande o resumo lá embaixo.
@@ -495,8 +480,8 @@ function AllWords() {
   const [playing, setPlaying] = useState<string | null>(null);
   const words = categories.flatMap((c) => c.words).filter((w) => voiceClipFor(w.en));
   return (
-    <div className="mt-6 rounded-3xl bg-card p-4">
-      <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-1">Ouvir todas as palavras</h3>
+    <div className="mt-6 toy-card p-4">
+      <h3 className="font-bold text-lg mb-1">Ouvir todas as palavras</h3>
       <p className="text-xs text-muted-foreground mb-3">Toque numa figura para ouvir o áudio gravado.</p>
       <div className="grid grid-cols-3 gap-2" data-testid="all-words">
         {words.map((w) => (
@@ -533,22 +518,22 @@ function SoundCheck() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="rounded-3xl bg-card p-4" data-testid="sound-check">
-      <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-3">Teste de som</h3>
+    <div className="toy-card p-4" data-testid="sound-check">
+      <h3 className="font-bold text-lg mb-3">Teste de som</h3>
       <button
         onClick={() => speak("Hello! Dog, cat, one, two, three.")}
-        className="w-full rounded-2xl py-3 font-bold active:scale-95"
-        style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+        className="w-full rounded-2xl py-3 font-bold btn-3d"
+        style={{ background: "var(--sprout)", color: "var(--primary-foreground)" }}
       >
         🔊 Testar voz
       </button>
       <button
         onClick={() => speak("Dog")}
-        className="mt-2 w-full rounded-2xl py-3 font-bold active:scale-95 btn-3d btn-3d-soft bg-card"
+        className="mt-3.5 mb-5 w-full rounded-2xl py-3 font-bold btn-3d btn-3d-soft bg-background"
       >
         🐶 Testar áudio gravado
       </button>
-      <dl className="mt-3 text-xs grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+      <dl className="mt-3 text-[13px] grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt className="text-muted-foreground">Áudios gravados</dt>
         <dd>{clip.count}</dd>
         <dt className="text-muted-foreground">Último áudio</dt>
