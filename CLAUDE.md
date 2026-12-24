@@ -105,8 +105,9 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
   Para palavras com fim forte demais, gravar dentro de frase e recortar (takes n–q) funcionou melhor que cortar.
 - Roupas: gravadas com turbo_v2 (`englishOnly` em make-voices.mjs, o modelo que o dono mais escolheu); volume de pants
   (+4 dB) e hat (-3 dB) ajustado à mão com ffmpeg — refazer se regravar com `--force`.
-- Família: falta gravar as vozes (`node scripts/make-voices.mjs`, precisa da chave da ElevenLabs); até lá as 9 palavras
-  saem na voz do celular. Ao gravar: teste como o R60 para a família e R39 com 58 figuras.
+- Família: 9 palavras gravadas com turbo_v2. Ajustes à mão (refazer se regravar com `--force`): mom e cousin com o
+  final curto (`trim-nasal.py --keep 60 --fade 45`, o que o dono escolheu em Ten/Brown/Green); volume de mom -5 dB e
+  grandpa -3 dB. Teste R63.
 - Em avaliação agora: nada.
 
 ## Visual
