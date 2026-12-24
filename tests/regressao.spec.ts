@@ -1199,3 +1199,52 @@ test("R60 nível 4: as roupas são ditas pelo áudio gravado, não pela voz do a
   await page.waitForTimeout(800);
   expect((await said(page)).map((s) => s.text)).toEqual([]);
 });
+
+test("R61 nível 5 bloqueado até completar o Ipê-amarelo (7 de 8 fases do nível 4)", async ({ page }) => {
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307), ...range(401, 407)] });
+  await expect(levelButton(page, 5)).toBeDisabled();
+});
+
+test("R61 nível 5 = família: liberado ao completar o Ipê-amarelo, 6 fases, figuras da família e só os 10 parentes", async ({ page }) => {
+  const family = ["mom", "dad", "sister", "brother", "grandma", "grandpa", "aunt", "uncle", "cousin-girl", "cousin-boy"];
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307), ...range(401, 408)] });
+  await levelButton(page, 5).click();
+  await expect(page.getByRole("heading", { name: "Nível 5" })).toBeVisible();
+  await expect(page.getByTestId("phase-map").getByRole("button", { name: /Família \d+/ })).toHaveCount(6);
+  await page.getByRole("button", { name: /Família 1\b/ }).click();
+  await page.getByText("Começar a brotar").click();
+  const mom = page.getByRole("img", { name: "Mom" });
+  await expect(mom).toBeVisible();
+  expect(await mom.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await finishLearning(page);
+  for (;;) {
+    const quiz = page.getByTestId("quiz");
+    expect(family).toContain(await quiz.getAttribute("data-answer"));
+    for (const id of await quiz.locator("[data-word]").evaluateAll((els) => els.map((e) => e.getAttribute("data-word"))))
+      expect(family).toContain(id);
+    await answer(page, true);
+    if (await next(page)) break;
+  }
+  await expect(page.getByText("100%")).toBeVisible();
+});
+
+test("R62 primo e prima são os dois 'Cousin': nunca aparecem juntos nas opções de uma pergunta", async ({ page }) => {
+  // Always the same draw: the last words of the list (the two cousins) would be the first options of every question.
+  await page.addInitScript(() => {
+    Math.random = () => 0.1;
+  });
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307), ...range(401, 408), ...range(501, 505)] });
+  await openPhase(page, "Família 6", "Nível 5");
+  await finishLearning(page);
+  const asked: (string | null)[] = [];
+  for (;;) {
+    const quiz = page.getByTestId("quiz");
+    asked.push(await quiz.getAttribute("data-answer"));
+    const options = await quiz.locator("[data-word]").evaluateAll((els) => els.map((e) => e.getAttribute("data-word")!));
+    expect(options).toHaveLength(4);
+    expect(options.filter((id) => id.startsWith("cousin")).length).toBeLessThanOrEqual(1);
+    await answer(page, true);
+    if (await next(page)) break;
+  }
+  expect(asked).toEqual(expect.arrayContaining(["cousin-girl", "cousin-boy"]));
+});

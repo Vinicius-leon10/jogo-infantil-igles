@@ -1,6 +1,6 @@
 import { Check, Volume2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Word } from "@/data/content";
+import { oneOfEachWord, type Word } from "@/data/content";
 import { useTTS } from "@/hooks/useTTS";
 import { Sprout } from "./Sprout";
 import { worldOf } from "@/data/worlds";
@@ -58,7 +58,7 @@ export function QuizScreen({ level, pool, questions, onFinish, onBack, canRead =
 
   const qs: Q[] = useMemo(() => {
     return questions.map((w, i) => {
-      const distractors = shuffle(pool.filter((p) => p.id !== w.id)).slice(0, 3);
+      const distractors = oneOfEachWord(shuffle(pool.filter((p) => p.en !== w.en))).slice(0, 3);
       const options = shuffle([w, ...distractors]);
       const mode: Q["mode"] = canRead
         ? i % 3 === 0

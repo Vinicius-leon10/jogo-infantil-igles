@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { skyColorsFor, type World } from "@/data/worlds";
 import {
-  At, Balloon, Barn, Bridge, Bush, Butterfly, Clothesline, Cloud, Crate, Fence, Flower, Hay, House, Mushroom, Pond, Rainbow, RAINBOW,
-  RoundTree, Sunflower, Tulip,
+  At, Balloon, Barn, Bridge, Bush, Butterfly, Clothesline, Cloud, Crate, Fence, Flower, Hay, House, Mushroom, Picnic, Pond, Rainbow, RAINBOW,
+  RoundTree, Sunflower, Swing, Tulip,
 } from "./SceneryParts";
 
 /** Paints the page itself (behind the phone's clock and home bar) to match the screen's sky and ground. */
@@ -78,6 +78,16 @@ function BackDecor({ world }: { world: World }) {
           <At x={256} y={196} s={0.82}><Clothesline /></At>
         </>
       );
+    case "backyard":
+      return (
+        <>
+          <At x={58} y={178} s={1.1}><House wall="#fff6e6" roof="#9b7bea" door="#ff8a65" /></At>
+          <At x={122} y={186} s={0.8}><Fence n={5} /></At>
+          <At x={354} y={174} s={0.95}><RoundTree fill="#b08df5" edge="#7547c4" light="#e2d2ff" dots="#f6efff" /></At>
+          <At x={296} y={190} s={0.78}><Swing /></At>
+          <At x={214} y={192} s={0.62}><Picnic /></At>
+        </>
+      );
   }
 }
 
@@ -87,6 +97,7 @@ function FrontDecor({ world }: { world: World }) {
     blossom: ["#fff", "#ff9ec4", "#c3a6ff"],
     rainbow: ["#ff6b6b", "#4dabf7", "#b197fc"],
     village: ["#ff7aa8", "#ffd23c", "#fff"],
+    backyard: ["#b18cf9", "#fff", "#ff9ec4"],
   }[world.decor];
   return (
     <>
@@ -206,6 +217,13 @@ export function MapDecor({ world, index }: { world: World; index: number }) {
       <><At x={42} y={104} s={1.2}><Flower petal="#ff7aa8" /></At><At x={68} y={108} s={1.1}><Flower petal="#fff" /></At><At x={90} y={102}><Flower petal="#ffd23c" centre="#ff9326" /></At></>,
       <At x={60} y={104}><House wall="#ffe9f1" roof="#7c9bff" door="#ffb020" /></At>,
       <At x={60} y={104}><Bush berries="#ffd23c" /></At>,
+    ],
+    backyard: [
+      <At x={60} y={104}><House wall="#fff6e6" roof="#9b7bea" door="#ff8a65" /></At>,
+      <At x={60} y={102} s={0.95}><Picnic /></At>,
+      <At x={60} y={104} s={1.15}><Swing /></At>,
+      <><At x={36} y={104} s={1.15}><Flower petal="#b18cf9" /></At><At x={62} y={108} s={1.2}><Flower petal="#fff" /></At><At x={88} y={103}><Flower petal="#ff9ec4" /></At></>,
+      <At x={60} y={108} s={1.05}><RoundTree fill="#b08df5" edge="#7547c4" light="#e2d2ff" dots="#f6efff" /></At>,
     ],
   };
   const set = sets[world.decor];

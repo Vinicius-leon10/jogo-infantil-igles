@@ -1,7 +1,7 @@
 import { categories } from "@/data/content";
 
 // Illustrations in src/assets/<category>/, named by word id (dog.webp, one.webp, ...).
-const files = import.meta.glob("../assets/{animals,numbers,colors,clothes}/*.{webp,png,svg}", {
+const files = import.meta.glob("../assets/{animals,numbers,colors,clothes,family}/*.{webp,png,svg}", {
   eager: true,
   query: "?url",
   import: "default",

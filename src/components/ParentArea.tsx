@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, History, UserCog, ShieldCheck, Star, Volume2 } from "lucide-react";
-import { categories, getWord, levels, phases, phaseNumber, type Word } from "@/data/content";
+import { categories, getWord, levels, oneOfEachWord, phases, phaseNumber, type Word } from "@/data/content";
 import { learnedWords, worldOf } from "@/data/worlds";
 import { useProgress } from "@/hooks/useProgress";
 import type { ChildProfile, ChildProfileInput } from "@/hooks/useChildProfile";
@@ -170,6 +170,7 @@ function HistoryPanel({ name }: { name: string }) {
   const totalStars = completed.reduce((sum, p) => sum + (progress.phases[p.id]?.stars ?? 0), 0);
   const totalTimeMs = completed.reduce((sum, p) => sum + (progress.phases[p.id]?.totalDurationMs ?? 0), 0);
   const known = learnedWords(passed);
+  const knownCount = oneOfEachWord(known).length;
   const toPractice = Object.entries(progress.wrongWords)
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => getWord(id))
@@ -185,7 +186,7 @@ function HistoryPanel({ name }: { name: string }) {
           <div className="min-w-0">
             <p className="text-[15px] font-bold break-words">{name} já aprendeu</p>
             <p className="text-[34px] font-bold leading-none" style={{ fontFamily: "var(--font-display)", color: "var(--sprout-ink)" }}>
-              {known.length} {known.length === 1 ? "palavra" : "palavras"}
+              {knownCount} {knownCount === 1 ? "palavra" : "palavras"}
             </p>
             <p className="text-[15px] font-bold">em inglês</p>
           </div>

@@ -275,7 +275,7 @@ export function App() {
     screenNode = (
       <MemoryGame
         level={phase.level}
-        words={questions.slice(0, 6)}
+        words={questions}
         onDone={finishMinigame}
         onBack={finishMinigame}
       />

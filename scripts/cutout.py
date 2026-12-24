@@ -30,6 +30,18 @@ for xy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
         ImageDraw.floodfill(mask, xy, 128)
 bg = np.array(mask) == 128
 
+# Off-white specks left floating in the background: drop every island under 0.02% of the picture.
+islands = Image.fromarray(np.where(bg, 0, 255).astype(np.uint8), "L").copy()
+for y, x in np.argwhere(~bg):
+    if islands.getpixel((int(x), int(y))) != 255:
+        continue
+    ImageDraw.floodfill(islands, (int(x), int(y)), 100)
+    found = np.array(islands) == 100
+    small = found.sum() < w * h * 0.0002
+    if small:
+        bg |= found
+    islands.paste(0 if small else 200, mask=Image.fromarray((found * 255).astype(np.uint8)))
+
 alpha = np.where(bg, 0.0, 1.0)
 # Soften a 3 px band next to the background (anti-aliased edges blended with white).
 near = np.array(Image.fromarray((bg * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0

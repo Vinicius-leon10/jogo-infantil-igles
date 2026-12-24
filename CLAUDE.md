@@ -3,9 +3,8 @@
 App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa com o dono em português.
 
 ## Fluxo de publicação
-- Toda mudança vai para o branch `claude/sprout-app` e para o link de teste no Claude
-  (`python3 scripts/build-claude-test.py` sobre um build com `SPROUT_ENV=teste`).
-- Só mesclar em `main` (versão real) quando o dono pedir explicitamente.
+- Desde 24/12/2026 o dono quer tudo "sempre no oficial" e não usa o link de teste: cada mudança vai em um PR para
+  `main`, juntado quando `tsc` e os testes passam. Não precisa republicar o link de teste no Claude.
 
 ## Testes de regressão (obrigatório)
 - Todo bug corrigido ganha um teste em `tests/regressao.spec.ts` com o próximo número `R..` e uma linha em
@@ -14,7 +13,7 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
   bloqueia a publicação se algum falhar.
 
 ## Endereços
-- Teste no Claude (link que o dono usa): https://claude.ai/artifact/N7JrhLNphV4CroyejAFHyf
+- Teste no Claude (o dono não usa mais, desde 24/12/2026): https://claude.ai/artifact/N7JrhLNphV4CroyejAFHyf
   (republicar com o Artifact tool a partir do HTML gerado por `scripts/build-claude-test.py`; o build precisa de
   `--emptyOutDir`, senão sobra CSS antigo — o script agora recusa pasta com mais de um .js/.css). Comando:
   `SPROUT_ENV=teste GITHUB_SHA=$(git rev-parse HEAD) npx vite build --outDir <tmp>/dist --emptyOutDir` e depois
@@ -33,8 +32,7 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
   (inclui a sequência de dias pelo dia local, a tela "Ops! Algo deu errado", figuras em WebP, o modo offline — o dono
   confirmou no iPhone que ficou mais rápido e abre sem internet — e a tela de aprender sem a transcrição fonética;
   antes, PR #6: nível 3 das cores, vozes de Brown/Green/Orange, elogios gravados, fim de fase com "Perfeito!";
-  PR #5: mapa limpo, som que dorme, aba Falas, Lion/Monkey/One/Seven/Ten). As ferramentas de avaliação continuam só no teste (atrás de `__APP_ENV__ === "teste"`). Mudanças depois disso ficam só no teste até o dono pedir para publicar (novo PR
-  de `claude/sprout-app` para `main`).
+  PR #5: mapa limpo, som que dorme, aba Falas, Lion/Monkey/One/Seven/Ten). As ferramentas de avaliação continuam só no teste (atrás de `__APP_ENV__ === "teste"`).
 - Fontes: o dono viu as opções (Baloo 2/Andika/Sniglet) e decidiu manter Fredoka + Nunito por enquanto.
 - Conteúdo: nível 1 = animais (10 fases, Macieira), nível 2 = números 0–10 (7 fases, Cerejeira), nível 3 = cores
   (11: red, blue, yellow, green, orange, purple, pink, brown, black, white, gray; 7 fases "Cor N", IDs 301+, Laranjeira).
@@ -43,6 +41,10 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
   (dez/2026), a pedido do dono. Figuras do dono em `src/assets/clothes/<id>.webp` (prompts em
   `nivel-4/prompts-imagens.md` nos arquivos do projeto). Roupa branca (meias) some no `cutout.py`: foi recortada
   fechando os vãos do contorno antes de apagar o fundo.
+  Nível 5 = família (10 figuras: mom, dad, sister, brother, grandma, grandpa, aunt, uncle, cousin-girl, cousin-boy;
+  6 fases "Família N", IDs 501+, Jacarandá). Figuras do dono (feitas no Manus) em `src/assets/family/<id>.webp`.
+  Primo e prima são a mesma palavra em inglês ("Cousin", um MP3 só, `cousin.mp3`): `oneOfEachWord` impede que as
+  duas figuras caiam juntas numa pergunta ou no jogo da memória, e a Área dos Pais conta uma palavra (R62).
   Cômodos, casa e as histórias estão fora por enquanto (as histórias já podem voltar: dependiam das cores).
 - Figuras das cores: o dono mandou a mancha azul; as outras saem dela com `python3 scripts/recolor.py <azul.png>
   <saida.png> <#cor|white|black|gray>` (mantém brilho, sombra e rostinho; branco ganha borda cinza).
@@ -103,13 +105,15 @@ App infantil de inglês (Vite + React 19 + Tailwind v4). Interface e conversa co
   Para palavras com fim forte demais, gravar dentro de frase e recortar (takes n–q) funcionou melhor que cortar.
 - Roupas: gravadas com turbo_v2 (`englishOnly` em make-voices.mjs, o modelo que o dono mais escolheu); volume de pants
   (+4 dB) e hat (-3 dB) ajustado à mão com ffmpeg — refazer se regravar com `--force`.
+- Família: falta gravar as vozes (`node scripts/make-voices.mjs`, precisa da chave da ElevenLabs); até lá as 9 palavras
+  saem na voz do celular. Ao gravar: teste como o R60 para a família e R39 com 58 figuras.
 - Em avaliação agora: nada.
 
 ## Visual
 - Repaginada de dez/2026 (pedido do dono: "muito mais bonito e chamativo", mantendo conceito e história). Na oficial
   desde 22/12/2026 (PR do branch `claude/project-thread-5ppa29`, a pedido do dono).
   - Cada nível é um mundo ilustrado (`src/data/worlds.ts`: céu, morros, cor dos botões, figuras do cartão):
-    1 fazendinha, 2 vale das cerejeiras, 3 pomar com arco-íris, 4 vila do ipê. Nível novo = um mundo novo ali e um
+    1 fazendinha, 2 vale das cerejeiras, 3 pomar com arco-íris, 4 vila do ipê, 5 quintal da família. Nível novo = um mundo novo ali e um
     enfeite em `Scene.tsx` (`BackDecor`, `FrontDecor`, `MapDecor`); os desenhos ficam em `SceneryParts.tsx`.
   - `Scene` = fundo de tela inteira; `Ground` = morros presos aos pés dos personagens (fase, resultado, árvore);
     `usePageColors` pinta atrás do relógio do iPhone com a cor do céu da tela.

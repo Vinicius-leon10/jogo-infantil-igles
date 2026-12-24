@@ -15,7 +15,7 @@ export type World = {
   accentLight: string;
   accentEdge: string;
   accentInk: string;
-  decor: "farm" | "blossom" | "rainbow" | "village";
+  decor: "farm" | "blossom" | "rainbow" | "village" | "backyard";
   /** Words that stand on the level's card. */
   friends: string[];
 };
@@ -72,6 +72,19 @@ export const worlds: World[] = [
     accentInk: "#8a5f00",
     decor: "village",
     friends: ["hat", "shirt", "socks"],
+  },
+  {
+    id: 5,
+    topic: "Família",
+    sky: ["#b69cff", "#ffeeda"],
+    far: "#cdb6ea",
+    hills: ["#c9ea94", "#a3dc72", "#7bca57"],
+    accent: "#b18cf9",
+    accentLight: "#cdb3ff",
+    accentEdge: "#7f56d0",
+    accentInk: "#6335b3",
+    decor: "backyard",
+    friends: ["grandma", "dad", "sister"],
   },
 ];
 
