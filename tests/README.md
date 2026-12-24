@@ -65,6 +65,8 @@ Rodar: `npm test` (gera as duas versões do app, abre um Chromium em tamanho de 
 | R58 | Área dos Pais mostra quantas palavras a criança já aprendeu e as que precisa treinar | "Uma repaginada no jogo" |
 | R59 | Em celular pequeno, celular grande e tablet nenhuma tela rola para o lado nem corta botão ou texto | "Uma repaginada no jogo" |
 | R60 | Nível 4: as roupas são ditas pelo áudio gravado, não pela voz do aparelho | "Coloque as vozes no jogo das roupas" |
+| R61 | Nível 5 = família: bloqueado até completar o Ipê-amarelo; depois 6 fases "Família N" com as figuras da família, que só perguntam os 10 parentes | "Crie mais uma fase de família" |
+| R62 | Primo e prima são a mesma palavra ("Cousin"): os dois são perguntados, mas nunca aparecem juntos nas opções de uma pergunta | Nível 5: as duas respostas estariam certas |
 
 (R14 ficou dentro do R02.)
 

@@ -39,7 +39,7 @@ export type Level = {
   color: string;
   phaseIds: number[];
   /** The tree that grows one stage per phase on this level's map. */
-  tree: "apple" | "cherry" | "orange" | "ipe";
+  tree: "apple" | "cherry" | "orange" | "ipe" | "jacaranda";
   treeName: string;
   /** "a Macieira", "o Ipê-amarelo". */
   treeArticle: "a" | "o";
@@ -96,6 +96,22 @@ export const categories: Category[] = [
       { id: "skirt", emoji: "🪭", en: "Skirt", pt: "Saia", phonetic: "skɜːrt" },
       { id: "boots", emoji: "🥾", en: "Boots", pt: "Botas", phonetic: "buːts" },
       { id: "shorts", emoji: "🩳", en: "Shorts", pt: "Shorts", phonetic: "ʃɔːrts" },
+    ],
+  },
+  {
+    // A boy and a girl cousin are the same English word, with a picture (and a translation) each.
+    id: "family", name: "Family", emoji: "👨‍👩‍👧‍👦", color: "var(--indigo)",
+    words: [
+      { id: "mom", emoji: "👩", en: "Mom", pt: "Mãe", phonetic: "mɑːm" },
+      { id: "dad", emoji: "👨", en: "Dad", pt: "Pai", phonetic: "dæd" },
+      { id: "sister", emoji: "👧", en: "Sister", pt: "Irmã", phonetic: "ˈsɪs.tər" },
+      { id: "brother", emoji: "👦", en: "Brother", pt: "Irmão", phonetic: "ˈbrʌð.ər" },
+      { id: "grandma", emoji: "👵", en: "Grandma", pt: "Avó", phonetic: "ˈɡræn.mɑː" },
+      { id: "grandpa", emoji: "👴", en: "Grandpa", pt: "Avô", phonetic: "ˈɡræn.pɑː" },
+      { id: "aunt", emoji: "👩‍🦱", en: "Aunt", pt: "Tia", phonetic: "ænt" },
+      { id: "uncle", emoji: "🧔", en: "Uncle", pt: "Tio", phonetic: "ˈʌŋ.kəl" },
+      { id: "cousin-girl", emoji: "👧🏾", en: "Cousin", pt: "Prima", phonetic: "ˈkʌz.ən" },
+      { id: "cousin-boy", emoji: "👦🏾", en: "Cousin", pt: "Primo", phonetic: "ˈkʌz.ən" },
     ],
   },
   {
@@ -168,6 +184,8 @@ const animalOrder = ["dog","cat","fish","bird","horse","cow","pig","rabbit","she
 const colorOrder = ["red","blue","yellow","green","orange","purple","pink","brown","black","white","gray"];
 // Easiest first: everyday clothes, then the ones that look alike (shorts/skirt, coat/scarf/gloves).
 const clothesOrder = ["shirt","pants","shoes","hat","socks","dress","coat","boots","shorts","skirt","gloves","scarf"];
+// From the closest relatives outwards; the two cousins (same word) come last.
+const familyOrder = ["mom","dad","sister","brother","grandma","grandpa","aunt","uncle","cousin-girl","cousin-boy"];
 const numberOrder = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
 
 // Deterministic pseudo-random pick using a seed so phases stay stable
@@ -262,7 +280,7 @@ function makeAssociationPhases(
 }
 
 // Level 1
-// The game has four levels: animals, the numbers 0–10, colours, then clothes. The other
+// The game has five levels: animals, the numbers 0–10, colours, clothes, then the family. The other
 // categories (rooms, household) stay in the catalogue for later.
 // Level 1 — 14 animals: 5 words in the first phase, one more in each of the 10 phases.
 const animalPhases = makeLearnPhases(animalOrder, 1, "animals", "var(--amber)", "Animal", 10, 1);
@@ -276,12 +294,16 @@ const colorPhases = makeLearnPhases(colorOrder, 301, "colors", "var(--pink)", "C
 // Level 4 — 12 clothes: 8 phases (5 words, then one more each), IDs 401+.
 const clothesPhases = makeLearnPhases(clothesOrder, 401, "clothes", "var(--amber)", "Roupa", 8, 4);
 
-export const phases: Phase[] = [...animalPhases, ...numberPhases, ...colorPhases, ...clothesPhases];
+// Level 5 — 10 relatives: 6 phases (5 words, then one more each), IDs 501+.
+const familyPhases = makeLearnPhases(familyOrder, 501, "family", "var(--indigo)", "Família", 6, 5);
+
+export const phases: Phase[] = [...animalPhases, ...numberPhases, ...colorPhases, ...clothesPhases, ...familyPhases];
 
 const level1Ids = animalPhases.map((p) => p.id);
 const level2Ids = numberPhases.map((p) => p.id);
 const level3Ids = colorPhases.map((p) => p.id);
 const level4Ids = clothesPhases.map((p) => p.id);
+const level5Ids = familyPhases.map((p) => p.id);
 
 export const levels: Level[] = [
   {
@@ -328,7 +350,23 @@ export const levels: Level[] = [
     treeName: "Ipê-amarelo",
     treeArticle: "o",
   },
+  {
+    id: 5,
+    title: "Nível 5",
+    subtitle: "Família",
+    emoji: "👩",
+    color: "var(--indigo)",
+    phaseIds: level5Ids,
+    tree: "jacaranda",
+    treeName: "Jacarandá",
+    treeArticle: "o",
+  },
 ];
+
+/** One entry per English word: "Cousin" has two pictures, but two "Cousin" cards side by side can't be told apart. */
+export function oneOfEachWord(words: Word[]): Word[] {
+  return words.filter((w, i) => words.findIndex((o) => o.en === w.en) === i);
+}
 
 export function getLearnWords(phase: Phase): Word[] {
   return phase.learnWordIds.map((id) => wordIndex[id]).filter(Boolean);

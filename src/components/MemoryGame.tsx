@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Word } from "@/data/content";
+import { oneOfEachWord, type Word } from "@/data/content";
 import { useTTS } from "@/hooks/useTTS";
 import { Sprout } from "./Sprout";
 import { worldOf } from "@/data/worlds";
@@ -28,7 +28,7 @@ function shuffle<T>(a: T[]): T[] {
 
 export function MemoryGame({ level, words, onDone, onBack }: Props) {
   const { speak, speakLater } = useTTS();
-  const pairs = useMemo(() => words.slice(0, 6), [words]);
+  const pairs = useMemo(() => oneOfEachWord(words).slice(0, 6), [words]);
 
   const initialCards: Card[] = useMemo(
     () =>

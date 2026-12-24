@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-export type TreeKind = "apple" | "cherry" | "orange" | "ipe";
+export type TreeKind = "apple" | "cherry" | "orange" | "ipe" | "jacaranda";
 
 type Props = {
   /** Growth stage, 1 = tiny sprout … `stages` = full tree. */
@@ -33,6 +33,8 @@ const PALETTES: Record<TreeKind | "asleep", Palette> = {
   cherry: { ...GREEN, canopy: ["#ee7bab", "#ffa6ca", "#ffdcea"], edge: "#d85f93", trunk: "#96604c", trunkDark: "#6b3f30" },
   // Ipê-amarelo: the whole canopy turns golden yellow when it blooms.
   ipe: { ...GREEN, canopy: ["#f2b100", "#ffd02e", "#fff3a3"], edge: "#d29200", trunk: "#94683f", trunkDark: "#694526" },
+  // Jacarandá: a cloud of purple blossom.
+  jacaranda: { ...GREEN, canopy: ["#8a5fd8", "#b08df5", "#e2d2ff"], edge: "#7547c4", trunk: "#8d6650", trunkDark: "#624435" },
   asleep: {
     leaf: "#cfe9e2",
     leafDark: "#8dbdb4",
@@ -47,6 +49,7 @@ const PALETTES: Record<TreeKind | "asleep", Palette> = {
 const FLOWERS = {
   cherry: { petal: "#ffffff", centre: "#f0588f" },
   ipe: { petal: "#fff8cf", centre: "#f08a00" },
+  jacaranda: { petal: "#f6efff", centre: "#ffc93c" },
 } as const;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

@@ -204,6 +204,33 @@ export function Clothesline() {
   );
 }
 
+/** Picnic blanket with a basket and a slice of watermelon. */
+export function Picnic() {
+  return (
+    <g>
+      <path d="M-38 -16 H34 L50 4 H-54Z" fill="#fff" stroke="#e0669a" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M-26 -16 H-14 L-20 4 H-36Z M-2 -16 H10 L14 4 H-3Z M22 -16 H34 L50 4 H32Z M-43.5 -9.5 H39 L44 -3 H-48.5Z" fill="#ff86b6" opacity="0.6" />
+      <path d="M-24 -26 Q-10 -52 4 -26" stroke="#96653a" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <path d="M-29 -26 H9 L5 -6 H-25Z" fill="#d39a5c" stroke="#96653a" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M-27 -19 H7 M-26 -12.5 H6 M-17 -26 L-15 -6 M-3 -26 L-5 -6" stroke="#96653a" strokeWidth="1.5" />
+      <path d="M15 -9 A12.5 12.5 0 0 1 40 -9Z" fill="#ff5a6e" stroke="#46a83c" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M22 -13 v2 M27.5 -16 v2 M33 -13 v2" stroke="#5a2430" strokeWidth="2" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** A swing set for the kids. */
+export function Swing({ seat = "#ff7aa8" }: { seat?: string }) {
+  return (
+    <g strokeLinecap="round">
+      <path d="M-34 0 L-26 -56 L-18 0 M34 0 L26 -56 L18 0" stroke="#a9713f" strokeWidth="4.5" fill="none" strokeLinejoin="round" />
+      <path d="M-31 -56 H31" stroke="#c98a50" strokeWidth="6" />
+      <path d="M-9 -54 V-17 M9 -54 V-17" stroke="#7d8ca3" strokeWidth="2" />
+      <path d="M-12 -15 H12" stroke={seat} strokeWidth="6" />
+    </g>
+  );
+}
+
 export function Butterfly({ fill = "#b197fc" }: { fill?: string }) {
   return (
     <g>

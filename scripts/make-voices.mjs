@@ -31,14 +31,16 @@ if (takes && !only.length) {
   process.exit(1);
 }
 
-// Words actually used in the app today: animals (level 1), numbers (level 2) and colours (level 3).
+// Words actually used in the app today: the categories of levels 1 to 5.
 const src = readFileSync(join(root, "src/data/content.ts"), "utf8");
 const words = [];
-for (const cat of ["animals", "numbers", "colors", "clothes"]) {
+for (const cat of ["animals", "numbers", "colors", "clothes", "family"]) {
   const block = src.slice(src.indexOf(`id: "${cat}"`)).split("],")[0];
   for (const m of block.matchAll(/\{ id: "([^"]+)", emoji: "[^"]*", en: "([^"]+)"/g))
-    // From the clothes on, words are recorded with the English-only model (see MAIN).
-    words.push({ id: m[1], en: m[2], englishOnly: cat === "clothes" });
+    // From the clothes on, words are recorded with the English-only model (see MAIN). The app finds a recording
+    // by its text, so "Cousin" (two pictures: cousin-boy, cousin-girl) is one file, cousin.mp3.
+    if (!words.some((w) => w.en === m[2]))
+      words.push({ id: m[2].toLowerCase(), en: m[2], englishOnly: cat === "clothes" || cat === "family" });
 }
 // Praise said on the result screen (ResultScreen.tsx PRAISE, "Perfect!" for 100%). The file name is the text in
 // lowercase letters only ("You did it!" → youdidit.mp3), which is how the app finds a recording for a text.
@@ -59,6 +61,8 @@ const ARPABET = {
   shirt: "SH ER1 T", pants: "P AE1 N T S", dress: "D R EH1 S", shoes: "SH UW1 Z", hat: "HH AE1 T", socks: "S AA1 K S",
   coat: "K OW1 T", scarf: "S K AA1 R F", gloves: "G L AH1 V Z", skirt: "S K ER1 T", boots: "B UW1 T S",
   shorts: "SH AO1 R T S",
+  mom: "M AA1 M", dad: "D AE1 D", sister: "S IH1 S T ER0", brother: "B R AH1 DH ER0", grandma: "G R AE1 N M AA2",
+  grandpa: "G R AE1 N P AA2", aunt: "AE1 N T", uncle: "AH1 NG K AH0 L", cousin: "K AH1 Z AH0 N",
 };
 
 // The default recording: multilingual model, cheerful single word.
