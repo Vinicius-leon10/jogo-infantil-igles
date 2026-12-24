@@ -667,7 +667,7 @@ test("R38 versão de teste: Área dos Pais abre sem a conta; a real continua ped
   await expect(page.getByText(/Quanto é/)).toBeVisible();
 });
 
-test("R39 versão de teste: Área dos Pais lista todos os animais, números, cores e roupas com imagem e toca o áudio de cada um", async ({
+test("R39 versão de teste: Área dos Pais lista todos os animais, números, cores, roupas e família com imagem e toca o áudio de cada um", async ({
   page,
 }) => {
   await allowVoiceClips(page);
@@ -675,9 +675,9 @@ test("R39 versão de teste: Área dos Pais lista todos os animais, números, cor
   await page.getByRole("button", { name: "Área dos pais" }).click();
   await page.getByRole("button", { name: "Falas" }).click();
   const words = page.getByTestId("all-words").getByRole("button");
-  await expect(words).toHaveCount(48);
-  await expect(page.getByTestId("all-words").locator("img")).toHaveCount(48);
-  for (const name of ["Elephant", "Ten", "Purple", "Scarf"]) {
+  await expect(words).toHaveCount(58);
+  await expect(page.getByTestId("all-words").locator("img")).toHaveCount(58);
+  for (const name of ["Elephant", "Ten", "Purple", "Scarf", "Grandma"]) {
     const before = (await clips(page)).length;
     await page.getByRole("button", { name: `Ouvir ${name}` }).click();
     await expect.poll(async () => (await clips(page)).length).toBeGreaterThan(before);
@@ -1247,4 +1247,18 @@ test("R62 primo e prima são os dois 'Cousin': nunca aparecem juntos nas opçõe
     if (await next(page)) break;
   }
   expect(asked).toEqual(expect.arrayContaining(["cousin-girl", "cousin-boy"]));
+});
+
+test("R63 nível 5: a família é dita pelo áudio gravado, não pela voz do aparelho", async ({ page }) => {
+  await allowVoiceClips(page);
+  await seed(page, { completed: [...range(1, 10), ...range(201, 207), ...range(301, 307), ...range(401, 408), ...range(501, 505)] });
+  for (const phase of ["Família 1", "Família 6"]) {
+    const before = (await clips(page)).length;
+    await openPhase(page, phase, "Nível 5");
+    await expect.poll(async () => (await clips(page)).length).toBeGreaterThan(before);
+    await finishLearning(page);
+    await page.waitForTimeout(800);
+    await page.goto("./");
+  }
+  expect((await said(page)).map((s) => s.text)).toEqual([]);
 });
